@@ -55,17 +55,17 @@ function Pomodoro() {
             <h1 className='text-[10rem] font-bold text-white  text-center'>{timer}</h1>
             <h1 className='text-4xl text-white  font-bold'>{session}</h1>
             <div className='text-4xl flex gap-10 text-white'>
-                <button className='w-10 p-1 bg-cyan-200 rounded-full cursor-pointer' 
+                <button className='w-10 p-1 bg-gray-200/50 rounded-full border-2 border-gray-300  cursor-pointer' 
                 onClick={startTimer}
                 ><img src={play}/></button>
-                <button className='w-10 p-1 bg-cyan-200 rounded-full cursor-pointer'
+                <button className='w-10 p-1 bg-gray-200/50 rounded-full border-2 border-gray-300 cursor-pointer'
                 onClick={pauseTimer}
                 ><img src={pause}/></button>
-                <button className='w-10 p-1 bg-cyan-200 rounded-full cursor-pointer'
+                <button className='w-10 p-1 bg-gray-200/50 rounded-full border-2 border-gray-300 cursor-pointer'
                 onClick={restartTimer}
                 ><img src={restart}/></button>
             </div>
-            <div className='flex justify-center gap-4 bg-cyan-900 p-2 rounded-2xl border-2 border-cyan-300 mt-4'>
+            <div className='flex justify-center gap-4 bg-gray-900/50 p-2 rounded-2xl border-2 border-gray-300 mt-4'>
                 <p className='text-2xl text-white'>leetcode revision and web dev</p>
                 <p className='text-2xl text-red-300'>30min</p>
                 <p className='text-2xl text-yellow-300'>1/4</p>
