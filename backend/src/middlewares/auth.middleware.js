@@ -1,8 +1,8 @@
 import jwt from "jsonwebtoken"
 
 
-const validate = (req, res, next) => {
-    const token = req.cookies?.token;
+const protect = (req, res, next) => {
+    const token = req.cookies.token;
     if (!token) {
         return res.status(401).json({
             message: "token not found"
@@ -19,7 +19,7 @@ const validate = (req, res, next) => {
     }
 }
 
-export default validate;
+export default protect;
 
 
 

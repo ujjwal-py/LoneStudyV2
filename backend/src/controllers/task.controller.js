@@ -1,26 +1,37 @@
 import TaskModel from "../models/task.model.js";
 
 export const addTask = async(req, res) => {
-   try {
-        const { title, cycles, cycles_done, minutes } = req.body;
-        const userId = req.body.user;
+   const { title, cycles, cycles_done, minutes, completed} = req.body;
+   const userId = req.user;
 
-        const newTask = new TaskModel({
-            user: userId,
-            title,
-            cycles,
-            cycles_done,
-            minutes
-        });
+   const newTask = new TaskModel({
+       user: userId,
+       title,
+       completed,
+       cycles,
+       cycles_done,
+       minutes
+   });
 
-        await newTask.save();
-        res.status(201).json({
-            message: "Task created successfully",
-            task: newTask
-        });
+   await newTask.save();
+   res.status(201).json({
+       message: "Task created successfully",
+       task: newTask
+   });
+}
+
+export const updateTask = async (req, res) => {
+   const id = req.params.id;
+   if (!id) {
+       return res.status(400).json({message: "task id is required"})
    }
-   catch (err) {
-        console.log(err);
-        res.status(500).json({ message: "Internal Server Error" });
+   const task = await TaskModel.findByIdAndUpdate(
+       id,
+       req.body,
+       {new: true}
+   )
+   if (!task) {
+       return res.status(404).json({message: "Task not found"})
    }
+   return res.status(200).json({message: "Task Updated"})
 }

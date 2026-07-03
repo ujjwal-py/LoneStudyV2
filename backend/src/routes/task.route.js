@@ -1,11 +1,13 @@
 import e from 'express';
-import { addTask } from "../controllers/task.controller.js";
-import validateToken from "../middlewares/auth.middleware.js";
+import { addTask, updateTask } from "../controllers/task.controller.js";
+import protect from "../middlewares/auth.middleware.js";
 import validateSchema from "../middlewares/validation.middleware.js";
 import { taskValidate } from "../../utils/validators.js";
 
 const router = e.Router();
 
+router.use(protect);
 router.post('/newtask', validateSchema(taskValidate), addTask);
+router.put('/update/:id', protect, updateTask);
 
 export default router;
