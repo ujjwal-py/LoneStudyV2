@@ -1,1 +1,35 @@
 @import "tailwindcss";
+
+html,
+body,
+#root {
+  min-height: 100%;
+  background-color: #020617;
+}
+
+@layer components {
+  .glass-panel {
+    @apply border border-white/20 bg-slate-950/35 shadow-2xl shadow-black/20 backdrop-blur-xl;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12), 0 18px 45px rgb(0 0 0 / 0.22);
+  }
+
+  .glass-soft {
+    @apply border border-white/15 bg-white/10 shadow-lg shadow-black/10 backdrop-blur-md;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.1), 0 10px 30px rgb(0 0 0 / 0.14);
+  }
+
+  .glass-button {
+    @apply border border-white/25 bg-white/10 text-white shadow-md shadow-black/15 backdrop-blur-md transition hover:bg-white/20 hover:border-white/35 active:scale-[0.98];
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12), 0 8px 20px rgb(0 0 0 / 0.14);
+  }
+
+  .glass-input {
+    @apply border border-white/20 bg-black/20 text-white placeholder:text-slate-400 backdrop-blur-md outline-none transition focus:border-blue-300/70 focus:bg-black/30 focus:ring-2 focus:ring-blue-400/20;
+    box-shadow: inset 0 1px 4px rgb(0 0 0 / 0.18);
+  }
+
+  .glass-inset {
+    @apply border border-white/10 bg-black/15 backdrop-blur-sm;
+    box-shadow: inset 0 1px 6px rgb(0 0 0 / 0.16);
+  }
+}

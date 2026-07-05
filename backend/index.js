@@ -5,13 +5,23 @@ import taskRouter from "./src/routes/task.route.js";
 import statsRouter from "./src/routes/stats.route.js";
 import dotenv from 'dotenv'
 import cookieParser from "cookie-parser";
+import cors from 'cors'
 import { success } from "zod";
 
 dotenv.config();
 
 const app = express();
+
+
 app.use(express.json());
 app.use(cookieParser());
+
+app.use(cors({
+    origin: process.env.FRONTEND_URL,
+    credentials: true
+}))
+
+
 
 app.use('/api/auth', router);
 app.use('/api/task', taskRouter);

@@ -1,77 +1,223 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
+import Api from '../../services/Api'
+import ErrorHandler from '../../utils/ErrorHandler'
+import { useNavigate } from 'react-router-dom'
 
 function Todo() {
+  const navigate = useNavigate()
+  
   const [taskData, setTaskData] = useState({
     title: "",
     cycles: 1,
-    inFocus: false,
+    cycles_done: 0,
+    minutes: 0,
     completed: false
   })
-  const handleSubmit = (e) => {
+
+  const [taskList, setTaskList] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+
+  useEffect(() => {
+    // Check if user is authenticated
+    const checkAuth = async () => {
+      try {
+        await Api.get('/auth/me')
+        // User is authenticated, fetch tasks
+        fetchTasks()
+      } catch (err) {
+        // User is not authenticated, redirect to sign page
+        navigate('/profile')
+      }
+    }
+    
+    checkAuth()
+  }, [navigate])
+
+  const fetchTasks = async() => {
+    setLoading(true)
+    try {
+      const res = await Api.get('/stats/tasks');
+      // Ensure we always set an array
+      setTaskList(Array.isArray(res.data) ? res.data : []);
+    }
+    catch (err) {
+      console.log(err);
+      setError(ErrorHandler.formatError(err))
+      setTaskList([]) // Set empty array on error
+    }
+    finally {
+      setLoading(false)
+    }
+  }
+
+  const handleSubmit = async(e) => {
     e.preventDefault();
-    console.log(taskData);
-    setTaskData({
-      title: "",
-      cycles: 1,
-      inFocus: false,
-      completed: false
-    })
+    setError("")
+    setSuccess("")
+    
+    try {
+      const res = await Api.post('/task/newtask', {
+        title: taskData.title,
+        cycles: taskData.cycles,
+        cycles_done: 0,
+        minutes: 0,
+        completed: false
+      })
+      setSuccess('Task added successfully!')
+      setTaskData({
+        title: "",
+        cycles: 1,
+        cycles_done: 0,
+        minutes: 0,
+        completed: false
+      })
+      fetchTasks()
+    }
+    catch (err) {
+      setError(ErrorHandler.formatError(err))
+    }
   }
 
   const handleChange = (e) => {
     const { name, value } = e.target;
     setTaskData((prev) => ({
         ...prev,
-        [name]: value
+        [name]: name === 'cycles' ? parseInt(value) : value
     }));
   };
+
+  const handleCompleteTask = async(taskId) => {
+    try {
+      await Api.put(`/task/update/${taskId}`, {
+        completed: true
+      })
+      fetchTasks()
+    }
+    catch (err) {
+      console.log(err)
+    }
+  }
+  
   return (
-    <div className='text-white'>
-        <h1 className='text-[6rem] text-white text-center font-bold'>Todo List</h1>
-        <div className='flex justify-between m-2 min-h-2/3'>
-          <div className='bg-gray-600/60 p-4 w-[40%] rounded-2xl border-4 border-gray-500'>
-            <h2 className='text-4xl font-semibold text-center'>New Task</h2>
-            <form className='flex flex-col gap-6 mt-4' onSubmit={handleSubmit}>
-              <div className='flex gap-4'>
-                <label className='w-32 text-lg'>Title</label>
-                <input placeholder='Enter the title for task'
-                className='border-2 border-gray-300 rounded-2xl text-lg p-1 w-2/3'
-                type='text' 
-                name='title'
-                value={taskData.title}
-                onChange={handleChange}
-                required/> 
+    <main className='flex-1 text-white p-6'>
+        <h1 className='text-6xl text-white text-center font-bold mb-8'>Todo List</h1>
+        
+        {error && (
+          <div className='bg-red-500/30 border-2 border-red-500 rounded-lg p-4 mb-4 text-red-200 text-center'>
+            {error}
+          </div>
+        )}
+
+        {success && (
+          <div className='bg-green-500/30 border-2 border-green-500 rounded-lg p-4 mb-4 text-green-200 text-center'>
+            {success}
+          </div>
+        )}
+
+        <div className='flex justify-between gap-6 min-h-[70vh]'>
+          {/* New Task Form */}
+          <div className='glass-panel w-[38%] h-fit rounded-2xl p-8'>
+            <h2 className='text-4xl font-semibold text-center mb-6 text-white'>New Task</h2>
+            <form className='flex flex-col gap-6' onSubmit={handleSubmit}>
+              <div className='flex flex-col gap-2'>
+                <label className='text-lg font-semibold'>Title</label>
+                <input 
+                  placeholder='Enter task title'
+                  className='glass-input rounded-xl p-3 text-lg'
+                  type='text' 
+                  name='title'
+                  value={taskData.title}
+                  onChange={handleChange}
+                  required
+                /> 
               </div>
-              <div className='flex gap-4'>
-                 <label className='w-32 text-lg'>Number of Cycles</label>
-                <input type='number' min={1} max={100} step={1}
-                className='border-2 border-gray-300 rounded-2xl text-lg p-1'
-                name='cycles'
-                value={taskData.cycles}
-                onChange={handleChange}
-                required/> 
+
+              <div className='flex flex-col gap-2'>
+                <label className='text-lg font-semibold'>Number of Cycles</label>
+                <input 
+                  type='number' 
+                  min={1} 
+                  max={100} 
+                  step={1}
+                  className='glass-input rounded-xl p-3 text-lg'
+                  name='cycles'
+                  value={taskData.cycles}
+                  onChange={handleChange}
+                  required
+                /> 
               </div>
-              <button type='submit'
-              className='font-bold text-xl bg-blue-500/50 rounded-lg p-2 cursor-pointer 
-              hover:border-2 border-blue-300'
-              >Add</button>
-            
+
+              <button 
+                type='submit'
+                disabled={loading}
+                className='glass-button cursor-pointer rounded-xl border-blue-300/40 bg-blue-500/30 p-3 text-xl font-bold hover:bg-blue-500/45 disabled:cursor-not-allowed disabled:opacity-50'
+              >
+                {loading ? 'Adding...' : 'Add Task'}
+              </button>
             </form>
           </div>
-          <div className='bg-gray-600/60 rounded-2xl p-2 w-[50%] border-4 border-gray-500'>
-            <h2 className='text-4xl font-semibold text-center mb-4 '>Active Tasks</h2>
-            <ul className='text-lg  '>
-              <div className='flex justify-between bg-blue-700/30 rounded-2xl p-2 '>
-                <div className='text-lg '>Hello this is a task</div>
-                <p>2/4</p>
-                <p>Focus</p>
-                <p>Done</p>
 
+          {/* Active Tasks */}
+          <div className='glass-panel w-[60%] rounded-2xl p-8'>
+            <h2 className='text-4xl font-semibold text-center mb-6 text-white'>
+              Active Tasks {taskList.length > 0 && `(${taskList.filter(t => !t.completed).length})`}
+            </h2>
+            
+            {loading ? (
+              <div className='text-center text-2xl text-gray-300'>Loading tasks...</div>
+            ) : taskList.length === 0 ? (
+              <div className='text-center text-2xl text-gray-300'>No tasks yet. Create one to get started!</div>
+            ) : (
+              <div className='space-y-3 max-h-[60vh] overflow-y-auto'>
+                {taskList.map((task) => (
+                  <div 
+                    key={task._id} 
+                    className={`flex items-center justify-between gap-4 p-4 rounded-2xl border-2 transition ${
+                      task.completed 
+                        ? 'bg-white/5 border-white/10 opacity-60' 
+                        : 'bg-white/10 border-white/20 hover:bg-white/15 backdrop-blur-sm'
+                    }`}
+                  >
+                    <div className='flex-1'>
+                      <h3 className={`text-lg font-semibold ${task.completed ? 'line-through text-gray-400' : 'text-white'}`}>
+                        {task.title}
+                      </h3>
+                    </div>
+
+                    <div className='flex items-center gap-6 text-white'>
+                      <div className='text-center'>
+                        <p className='text-sm text-gray-300'>Cycles</p>
+                        <p className='text-lg font-bold'>{task.cycles_done}/{task.cycles}</p>
+                      </div>
+
+                      <div className='text-center'>
+                        <p className='text-sm text-gray-300'>Minutes</p>
+                        <p className='text-lg font-bold text-yellow-300'>{task.minutes}min</p>
+                      </div>
+
+                      {!task.completed && (
+                        <button
+                          onClick={() => handleCompleteTask(task._id)}
+                          className='glass-button flex h-10 w-10 items-center justify-center rounded-full border-green-300/40 bg-green-500/25 text-xl font-bold hover:bg-green-500/40'
+                          title='Mark as completed'
+                        >
+                          ✓
+                        </button>
+                      )}
+
+                      {task.completed && (
+                        <div className='text-green-400 text-2xl'>✓</div>
+                      )}
+                    </div>
+                  </div>
+                ))}
               </div>
-            </ul>
+            )}
           </div>
         </div>
-    </div>
+    </main>
   )
 }
 
