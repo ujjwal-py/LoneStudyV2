@@ -3,7 +3,7 @@ const validateSchema = (schema) => {
         const check = schema.safeParse(req.body);
         if (!check.success) {
             return res.status(400).json({
-                message: check.error.issues
+                message: check.error.issues[0].message
             })
         }
         req.body = check.data;

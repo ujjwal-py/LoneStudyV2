@@ -1,51 +1,86 @@
-import React, { useState } from 'react'
+import React, { useState, useReducer, act } from 'react'
 import Api from '../../services/Api'
 import { useNavigate } from 'react-router-dom'
-import ErrorHandler from '../../utils/ErrorHandler'
 
 function AuthForm({ mode = 'signIn' }) {
   const navigate = useNavigate()
-  
-  const [authData, setAuthData] = useState({
+  const [formData, setFormData] = useState({
     name: "",
     email: "",
     password: "",
-    confirmPassword: "",
+    confirmPassword:""
   })
+  const initialState = {
+    loading: false,
+    message: "",
+    error: false,
+    success: false
+  }
+  function reducer(state, action) {
+    switch(action.type) {
+      case "FETCH" : 
+        return {
+          ...state, 
+          loading: true,
+          message: "hold tight, we are fetching your data"
+        };
+      case "SUCCESS" : 
+        return {
+          ...state,
+          loading: false,
+          success: true,
+          error: false,
+          message: action.payload
+        };
+      case "FAIL" : 
+        return {
+          ...state,
+          loading: false,
+          error: true,
+          success: false,
+          message: action.payload
+        };
+      case "PASSWORD" : 
+        return {
+          ...state,
+          loading: false,
+          error: true,
+          success: false,
+          message: "Passwords doesn't match"
+        }
+      };
+      
+  }
 
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState("")
-  const [fieldErrors, setFieldErrors] = useState({})
-  const [success, setSuccess] = useState("")
+  const [state, dispatch] = useReducer(reducer, initialState);
+  
+
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setAuthData((prev) => ({
+    setFormData((prev) => ({
       ...prev,
       [name]: value
     }));
-    setError("")
-    setFieldErrors(prev => ({
-      ...prev,
-      [name]: ""
-    }))
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setLoading(true)
-    setError("")
-    setFieldErrors({})
-    setSuccess("")
+    dispatch({
+      type:"FETCH"
+    })
 
     try {
       if (mode === 'signIn') {
         const res = await Api.post('/auth/signin', {
-          email: authData.email,
-          password: authData.password
+          email: formData.email,
+          password: formData.password
         })
-        setSuccess('Signed in successfully!')
-        setAuthData({
+        dispatch({
+          type: "SUCCESS",
+          payload: res.data.message
+        })
+        setFormData({
           name: "",
           email: "",
           password: "",
@@ -56,52 +91,32 @@ function AuthForm({ mode = 'signIn' }) {
         }, 1000)
       }
       else if (mode === 'signUp') {
-        if (authData.password !== authData.confirmPassword) {
-          setFieldErrors(prev => ({
-            ...prev,
-            confirmPassword: 'Passwords do not match'
-          }))
-          setLoading(false)
-          return
+        if (formData.password !== formData.confirmPassword) {
+          dispatch({type: "PASSWORD"});
+          return;
         }
         
-        if (authData.password.length < 8) {
-          setFieldErrors(prev => ({
-            ...prev,
-            password: 'Password must be at least 6 characters'
-          }))
-          setLoading(false)
-          return
-        }
-
         const res = await Api.post('/auth/signup', {
-          name: authData.name,
-          email: authData.email,
-          password: authData.password
+          name: formData.name,
+          email: formData.email,
+          password: formData.password
         })
-        setSuccess('Account created successfully! Redirecting to sign in...')
-        setAuthData({
+        dispatch({type: "SUCCESS", payload: res.data.message})
+        setFormData({
           name: "",
           email: "",
           password: "",
           confirmPassword: "",
         })
-        setTimeout(() => {
-          window.location.reload()
-        }, 2000)
+        
       }
     }
     catch (err) {
-      const formattedError = ErrorHandler.formatError(err)
-      const errors = ErrorHandler.getFieldErrors(err)
-      
-      setError(formattedError)
-      if (Object.keys(errors).length > 0) {
-        setFieldErrors(errors)
-      }
-    }
-    finally {
-      setLoading(false)
+      dispatch({
+        type: "FAIL", 
+        payload: err.response?.data?.message || "Something went wrong"
+      });
+      console.log(err.response.data.message);
     }
   }
 
@@ -111,15 +126,15 @@ function AuthForm({ mode = 'signIn' }) {
         {mode === 'signIn' ? 'Sign In' : 'Sign Up'}
       </h2>
 
-      {error && (
+      {state.error && (
         <div className='bg-red-500/30 border-2 border-red-500 rounded-lg p-3 mb-4 text-red-200 text-sm'>
-          {error}
+          {state.message}
         </div>
       )}
 
-      {success && (
+      {state.success && (
         <div className='bg-green-500/30 border-2 border-green-500 rounded-lg p-3 mb-4 text-green-200'>
-          {success}
+          {state.message}
         </div>
       )}
 
@@ -131,19 +146,17 @@ function AuthForm({ mode = 'signIn' }) {
               <label className='text-sm font-medium text-slate-200'>Name</label>
               <input
                 placeholder='Enter name'
-                className={`glass-input w-full rounded-xl px-4 py-3 ${
-                  fieldErrors.name ? 'border-red-400/70 text-red-100' : ''
-                }`}
+                className='glass-input w-full rounded-xl px-4 py-3'
                 type='text'
                 name='name'
-                value={authData.name}
+                value={formData.name}
                 onChange={handleChange}
                 required
               />
             </div>
-            {fieldErrors.name && (
+            {/* {fieldErrors.name && (
               <p className='text-sm text-red-300'>{fieldErrors.name}</p>
-            )}
+            )} */}
           </div>
         )}
 
@@ -152,19 +165,17 @@ function AuthForm({ mode = 'signIn' }) {
             <label className='text-sm font-medium text-slate-200'>Email</label>
             <input
               placeholder='Enter email'
-              className={`glass-input w-full rounded-xl px-4 py-3 ${
-                fieldErrors.email ? 'border-red-400/70 text-red-100' : ''
-              }`}
+              className='glass-input w-full rounded-xl px-4 py-3'
               type='email'
               name='email'
-              value={authData.email}
+              value={formData.email}
               onChange={handleChange}
               required
             />
           </div>
-          {fieldErrors.email && (
+          {/* {fieldErrors.email && (
             <p className='text-sm text-red-300'>{fieldErrors.email}</p>
-          )}
+          )} */}
         </div>
 
         <div className='flex flex-col gap-2'>
@@ -172,19 +183,17 @@ function AuthForm({ mode = 'signIn' }) {
             <label className='text-sm font-medium text-slate-200'>Password</label>
             <input
               placeholder='Enter password'
-              className={`glass-input w-full rounded-xl px-4 py-3 ${
-                fieldErrors.password ? 'border-red-400/70 text-red-100' : ''
-              }`}
+              className='glass-input w-full rounded-xl px-4 py-3'
               type='password'
               name='password'
-              value={authData.password}
+              value={formData.password}
               onChange={handleChange}
               required
             />
           </div>
-          {fieldErrors.password && (
+          {/* {fieldErrors.password && (
             <p className='text-sm text-red-300'>{fieldErrors.password}</p>
-          )}
+          )} */}
         </div>
 
         {mode === 'signUp' && (
@@ -193,28 +202,26 @@ function AuthForm({ mode = 'signIn' }) {
               <label className='text-sm font-medium text-slate-200'>Confirm password</label>
               <input
                 placeholder='Confirm password'
-                className={`glass-input w-full rounded-xl px-4 py-3 ${
-                  fieldErrors.confirmPassword ? 'border-red-400/70 text-red-100' : ''
-                }`}
+                className='glass-input w-full rounded-xl px-4 py-3'
                 type='password'
                 name='confirmPassword'
-                value={authData.confirmPassword}
+                value={formData.confirmPassword}
                 onChange={handleChange}
                 required
               />
             </div>
-            {fieldErrors.confirmPassword && (
+            {/* {fieldErrors.confirmPassword && (
               <p className='text-sm text-red-300'>{fieldErrors.confirmPassword}</p>
-            )}
+            )} */}
           </div>
         )}
 
         <button
           type='submit'
-          disabled={loading}
+          disabled={state.loading}
           className='glass-button mt-1 cursor-pointer rounded-xl border-blue-300/40 bg-blue-500/30 p-3 font-semibold text-white hover:bg-blue-500/45 disabled:cursor-not-allowed disabled:opacity-50'
         >
-          {loading ? 'Loading...' : (mode === 'signIn' ? 'Sign In' : 'Sign Up')}
+          {state.loading ? 'Loading...' : (mode === 'signIn' ? 'Sign In' : 'Sign Up')}
         </button>
       </form>
     </div>
