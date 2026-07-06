@@ -108,6 +108,9 @@ function AuthForm({ mode = 'signIn' }) {
           password: "",
           confirmPassword: "",
         })
+        setTimeout(() => {
+          navigate('/')
+        }, 1000)
         
       }
     }
