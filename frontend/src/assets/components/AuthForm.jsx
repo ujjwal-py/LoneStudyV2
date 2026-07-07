@@ -2,7 +2,7 @@ import React, { useState, useReducer, act } from 'react'
 import Api from '../../services/Api'
 import { useNavigate } from 'react-router-dom'
 
-function AuthForm({ mode = 'signIn' }) {
+function AuthForm({ mode = 'signIn', user, setUser }) {
   const navigate = useNavigate()
   const [formData, setFormData] = useState({
     name: "",
@@ -14,7 +14,8 @@ function AuthForm({ mode = 'signIn' }) {
     loading: false,
     message: "",
     error: false,
-    success: false
+    success: false,
+    userId: ""
   }
   function reducer(state, action) {
     switch(action.type) {
@@ -30,7 +31,8 @@ function AuthForm({ mode = 'signIn' }) {
           loading: false,
           success: true,
           error: false,
-          message: action.payload
+          message: action.payload.message,
+          userId: action.payload.user
         };
       case "FAIL" : 
         return {
@@ -38,7 +40,7 @@ function AuthForm({ mode = 'signIn' }) {
           loading: false,
           error: true,
           success: false,
-          message: action.payload
+          message: action.payload.message
         };
       case "PASSWORD" : 
         return {
@@ -78,13 +80,15 @@ function AuthForm({ mode = 'signIn' }) {
         })
         dispatch({
           type: "SUCCESS",
-          payload: res.data.message
+          payload: res.data
         })
+        setUser(state.userId);
         setFormData({
           name: "",
           email: "",
           password: "",
           confirmPassword: "",
+          userId: ""
         })
         setTimeout(() => {
           navigate('/')
@@ -101,12 +105,14 @@ function AuthForm({ mode = 'signIn' }) {
           email: formData.email,
           password: formData.password
         })
-        dispatch({type: "SUCCESS", payload: res.data.message})
+        dispatch({type: "SUCCESS", payload: res.data})
+        setUser(state.userId)
         setFormData({
           name: "",
           email: "",
           password: "",
           confirmPassword: "",
+          userId: ""
         })
         setTimeout(() => {
           navigate('/')
@@ -119,13 +125,13 @@ function AuthForm({ mode = 'signIn' }) {
         type: "FAIL", 
         payload: err.response?.data?.message || "Something went wrong"
       });
-      console.log(err.response.data.message);
+      console.log(err.response?.data?.message || "something went wrong");
     }
   }
 
   return (
     <div className='glass-panel w-full max-w-md rounded-2xl p-7 sm:p-8'>
-      <h2 className='mb-7 text-center text-3xl font-semibold text-white'>
+      <h2 className='theme-text mb-7 text-center text-3xl font-semibold'>
         {mode === 'signIn' ? 'Sign In' : 'Sign Up'}
       </h2>
 
@@ -146,7 +152,7 @@ function AuthForm({ mode = 'signIn' }) {
         {mode === 'signUp' && (
           <div className='flex flex-col gap-2'>
             <div className='flex flex-col gap-2'>
-              <label className='text-sm font-medium text-slate-200'>Name</label>
+              <label className='theme-text-muted text-sm font-medium'>Name</label>
               <input
                 placeholder='Enter name'
                 className='glass-input w-full rounded-xl px-4 py-3'
@@ -165,7 +171,7 @@ function AuthForm({ mode = 'signIn' }) {
 
         <div className='flex flex-col gap-2'>
           <div className='flex flex-col gap-2'>
-            <label className='text-sm font-medium text-slate-200'>Email</label>
+            <label className='theme-text-muted text-sm font-medium'>Email</label>
             <input
               placeholder='Enter email'
               className='glass-input w-full rounded-xl px-4 py-3'
@@ -183,7 +189,7 @@ function AuthForm({ mode = 'signIn' }) {
 
         <div className='flex flex-col gap-2'>
           <div className='flex flex-col gap-2'>
-            <label className='text-sm font-medium text-slate-200'>Password</label>
+            <label className='theme-text-muted text-sm font-medium'>Password</label>
             <input
               placeholder='Enter password'
               className='glass-input w-full rounded-xl px-4 py-3'
@@ -202,7 +208,7 @@ function AuthForm({ mode = 'signIn' }) {
         {mode === 'signUp' && (
           <div className='flex flex-col gap-2'>
             <div className='flex flex-col gap-2'>
-              <label className='text-sm font-medium text-slate-200'>Confirm password</label>
+              <label className='theme-text-muted text-sm font-medium'>Confirm password</label>
               <input
                 placeholder='Confirm password'
                 className='glass-input w-full rounded-xl px-4 py-3'
@@ -222,7 +228,7 @@ function AuthForm({ mode = 'signIn' }) {
         <button
           type='submit'
           disabled={state.loading}
-          className='glass-button mt-1 cursor-pointer rounded-xl border-blue-300/40 bg-blue-500/30 p-3 font-semibold text-white hover:bg-blue-500/45 disabled:cursor-not-allowed disabled:opacity-50'
+          className='glass-button mt-1 cursor-pointer rounded-xl border-blue-300/40 bg-blue-500/30 p-3 font-semibold hover:bg-blue-500/45 disabled:cursor-not-allowed disabled:opacity-50'
         >
           {state.loading ? 'Loading...' : (mode === 'signIn' ? 'Sign In' : 'Sign Up')}
         </button>

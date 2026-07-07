@@ -128,13 +128,13 @@ function Pomodoro() {
     <div className='flex flex-1 flex-col gap-8 justify-center items-center p-6'>
         {/* Timer Display */}
         <div className='glass-soft flex flex-col gap-6 justify-center items-center rounded-[2rem] px-12 py-8'>
-            <h1 className='text-[10rem] font-bold text-white text-center'>{timer}</h1>
-            <h1 className={`text-5xl font-bold ${session === 'WORK' ? 'text-red-400' : 'text-green-400'}`}>
+            <h1 className='theme-text text-[10rem] font-bold text-center'>{timer}</h1>
+            <h1 className={`text-5xl font-bold ${session === 'WORK' ? 'text-yellow-500' : 'text-green-400'}`}>
                 {session} SESSION
             </h1>
 
             {/* Control Buttons */}
-            <div className='text-4xl flex gap-10 text-white'>
+            <div className='theme-text text-4xl flex gap-10'>
                 <button 
                     className='glass-button h-14 w-14 cursor-pointer rounded-full p-2' 
                     onClick={startTimer}
@@ -171,15 +171,15 @@ function Pomodoro() {
             ) : (
                 <div className='glass-panel flex justify-center gap-4 rounded-2xl p-6'>
                     <div className='text-center'>
-                        <p className='text-lg text-gray-300'>Task</p>
-                        <p className='text-2xl font-bold text-white'>{focusTask.title}</p>
+                        <p className='theme-text-muted text-lg'>Task</p>
+                        <p className='theme-text text-2xl font-bold'>{focusTask.title}</p>
                     </div>
                     <div className='text-center'>
-                        <p className='text-lg text-gray-300'>Cycles</p>
+                        <p className='theme-text-muted text-lg'>Cycles</p>
                         <p className='text-2xl font-bold text-yellow-300'>{focusTask.cycles_done}/{focusTask.cycles}</p>
                     </div>
                     <div className='text-center'>
-                        <p className='text-lg text-gray-300'>Total Minutes</p>
+                        <p className='theme-text-muted text-lg'>Total Minutes</p>
                         <p className='text-2xl font-bold text-red-300'>{focusTask.minutes}min</p>
                     </div>
                     <button
@@ -195,7 +195,7 @@ function Pomodoro() {
             {showTaskList && (
                 <div className='glass-panel absolute top-full mt-4 left-1/2 z-50 max-h-96 w-96 -translate-x-1/2 overflow-y-auto rounded-2xl p-4'>
                     {taskList.length === 0 ? (
-                        <div className='text-white text-center py-4'>
+                        <div className='theme-text text-center py-4'>
                             No tasks available. Create a task first!
                         </div>
                     ) : (
@@ -206,13 +206,13 @@ function Pomodoro() {
                                     onClick={() => selectTask(task)}
                                     className={`w-full text-left p-4 rounded-lg border-2 transition ${
                                         focusTask?._id === task._id
-                                            ? 'bg-blue-500/50 border-blue-400 text-white'
-                                            : 'bg-white/10 border-white/15 hover:bg-white/20 text-gray-100 backdrop-blur-sm'
+                                            ? 'bg-blue-500/50 border-blue-400 theme-text'
+                                            : 'bg-white/10 border-white/15 hover:bg-white/20 theme-text backdrop-blur-sm'
                                     }`}
                                 >
                                     <div className='flex justify-between items-center'>
                                         <span className='font-semibold'>{task.title}</span>
-                                        <span className='text-sm text-gray-300'>{task.cycles_done}/{task.cycles}</span>
+                                        <span className='theme-text-muted text-sm'>{task.cycles_done}/{task.cycles}</span>
                                     </div>
                                 </button>
                             ))}

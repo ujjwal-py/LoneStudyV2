@@ -23,7 +23,7 @@ export const signup = async(req, res) => {
         maxAge: 7*24*60*60*1000
     });
     
-    return res.status(200).json(newUser);
+    return res.status(200).json({message: "Succesfully Registered", user: newUser._id});
 
 }
 
@@ -44,7 +44,7 @@ export const signin = async(req, res) => {
         path:"/",
         maxAge: 7*24*60*60*1000
     });
-    return res.status(201).json({message: "Successfully signed in"})
+    return res.status(201).json({message: "Successfully signed in", user: user._id})
 }
 
 export const getMe = async(req, res) => {

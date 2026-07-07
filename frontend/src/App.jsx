@@ -1,34 +1,90 @@
+import { Routes, Route } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import Api from './services/Api'
 import React from 'react'
 import Navbar from './assets/components/Navbar'
-import bg from './assets/images/bg_2.png'
+import { useTheme } from './utils/Context'
+import bg1 from './assets/images/bg_1.png'
+import bg2 from './assets/images/bg_2.png'
+import bg3 from './assets/images/bg_3.jpg'
+import bg4 from './assets/images/bg_4.png'
+import bg5 from './assets/images/bg_5.jpg'
 import Focus from './assets/pages/Focus'
 import Hero from './assets/pages/Hero'
 import Todo from './assets/pages/Todo'
-import { Routes, Route } from 'react-router-dom'
 import Sign from './assets/pages/Sign'
 import NotFound from './assets/pages/NotFound'
 import Settings from './assets/pages/Settings'
 
+const backgrounds = [
+  { id: 'bg_1', name: 'BG 1', src: bg1, theme: 'light' },
+  { id: 'bg_2', name: 'BG 2', src: bg2, theme: 'dark' },
+  { id: 'bg_3', name: 'BG 3', src: bg3, theme: 'dark' },
+  { id: 'bg_4', name: 'BG 4', src: bg4, theme: 'light' },
+  { id: 'bg_5', name: 'BG 5', src: bg5, theme: 'dark' },
+]
+
 function App() {
+  const [user, setUser] = useState(null)
+  const [activeBackground, setActiveBackground] = useState(backgrounds[1].id)
+  const { theme, setTheme } = useTheme()
+
+  const currentBackground = backgrounds.find((item) => item.id === activeBackground) ?? backgrounds[1]
+
+  const handleSelectBackground = (backgroundId) => {
+    const selected = backgrounds.find((item) => item.id === backgroundId)
+
+    if (!selected) return
+
+    setActiveBackground(selected.id)
+    setTheme(selected.theme)
+  }
+
+    useEffect(() => {
+    const checkAuth = async () => {
+      try {
+        const response = await  Api.get('/auth/me')
+        setUser((prev)=> response.data)
+        
+      } catch (err) {
+        console.log(err)
+      }
+    }
+    checkAuth()
+  }, [])
   return (
+    
     <div className='relative min-h-screen bg-slate-950'>
       <div className='pointer-events-none fixed inset-0 z-0' style={{
-        backgroundImage: `url(${bg})`,
+        backgroundImage: `url(${currentBackground.src})`,
         backgroundSize: "cover",
         backgroundPosition: "center",
         backgroundAttachment: "fixed",
       }} />
       
-      <div className="pointer-events-none fixed inset-0 z-0 bg-black/50"></div>
+      <div
+        className={`pointer-events-none fixed inset-0 z-0 ${
+          theme === 'dark' ? 'bg-black/20' : 'bg-white/10'
+        }`}
+      />
 
       <div className='relative z-10 flex min-h-screen flex-col'>
         <Navbar/>
         <Routes className='flex-1'>
           <Route path='/' element={<Hero/>} />
-          <Route path='/focus' element={<Focus/>} />
-          <Route path='/todo' element={<Todo/>} />
-          <Route path='/profile' element={<Sign/>} />
-          <Route path='/settings' element={<Settings/>} />
+          <Route path='/focus' element={<Focus user={user} />} />
+          <Route path='/todo' element={<Todo user={user} />} />
+          <Route path='/profile' element={<Sign user={user} setUser={setUser} />} />
+          <Route
+            path='/settings'
+            element={
+              <Settings
+                backgrounds={backgrounds}
+                activeBackground={activeBackground}
+                onSelectBackground={handleSelectBackground}
+              />
+            }
+          />
           <Route path='*' element={<NotFound/>} />
         </Routes>
       </div>

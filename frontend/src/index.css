@@ -5,7 +5,12 @@ body,
 #root {
   min-height: 100%;
   background-color: #020617;
+  color: #f8fafc;
+  transition: background-color 200ms ease, color 200ms ease;
 }
+
+@custom-variant dark (&:where(.dark, .dark *));
+
 
 @layer components {
   .glass-panel {
@@ -32,4 +37,63 @@ body,
     @apply border border-white/10 bg-black/15 backdrop-blur-sm;
     box-shadow: inset 0 1px 6px rgb(0 0 0 / 0.16);
   }
+
+  .theme-nav-link {
+    @apply text-slate-100 transition hover:text-blue-300;
+  }
+
+  .theme-text {
+    @apply text-slate-50;
+  }
+
+  .theme-text-muted {
+    @apply text-slate-300;
+  }
+
+  .theme-text-subtle {
+    @apply text-slate-400;
+  }
+}
+
+:root:not(.dark) body,
+:root:not(.dark) #root {
+  background-color: #f1f5f9;
+  color: #0f172a;
+}
+
+:root:not(.dark) .glass-panel {
+  @apply border-slate-300/70 bg-white/65 shadow-slate-400/20;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.8), 0 18px 45px rgb(15 23 42 / 0.12);
+}
+
+:root:not(.dark) .glass-soft {
+  @apply border-slate-300/60 bg-white/55 shadow-slate-400/15;
+}
+
+:root:not(.dark) .glass-button {
+  @apply border-slate-300/80 bg-white/60 text-slate-900 shadow-slate-400/15 hover:border-slate-400 hover:bg-white/85;
+}
+
+:root:not(.dark) .glass-input {
+  @apply border-slate-300/80 bg-white/70 text-slate-900 placeholder:text-slate-500 focus:bg-white/90;
+}
+
+:root:not(.dark) .glass-inset {
+  @apply border-slate-300/60 bg-slate-200/50;
+}
+
+:root:not(.dark) .theme-nav-link {
+  @apply text-slate-900 hover:text-blue-700;
+}
+
+:root:not(.dark) .theme-text {
+  @apply text-slate-950;
+}
+
+:root:not(.dark) .theme-text-muted {
+  @apply text-slate-900 font-bold;
+}
+
+:root:not(.dark) .theme-text-subtle {
+  @apply text-slate-600;
 }

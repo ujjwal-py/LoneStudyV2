@@ -11,10 +11,10 @@ function Hero() {
   ]
 
   return (
-    <main className='flex flex-1 flex-col justify-center items-center text-white gap-12 px-6 py-10'>
+    <main className='theme-text flex flex-1 flex-col justify-center items-center gap-12 px-6 py-10'>
         <div className='text-center'>
           <h1 className='text-[10rem] font-bold'>LONE STUDY</h1>
-          <p className='text-4xl text-gray-300'>A place for self learners</p>
+          <p className='theme-text-muted text-4xl'>A place for self learners</p>
         </div>
 
         <div className='flex gap-6 flex-wrap justify-center'>

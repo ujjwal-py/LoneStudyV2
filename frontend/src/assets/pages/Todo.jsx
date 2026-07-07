@@ -3,7 +3,7 @@ import Api from '../../services/Api'
 import ErrorHandler from '../../utils/ErrorHandler'
 import { useNavigate } from 'react-router-dom'
 
-function Todo() {
+function Todo({user}) {
   const navigate = useNavigate()
   
   const [taskData, setTaskData] = useState({
@@ -19,21 +19,6 @@ function Todo() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
-  useEffect(() => {
-    // Check if user is authenticated
-    const checkAuth = async () => {
-      try {
-        await Api.get('/auth/me')
-        // User is authenticated, fetch tasks
-        fetchTasks()
-      } catch (err) {
-        // User is not authenticated, redirect to sign page
-        navigate('/profile')
-      }
-    }
-    
-    checkAuth()
-  }, [navigate])
 
   const fetchTasks = async() => {
     setLoading(true)
@@ -101,8 +86,8 @@ function Todo() {
   }
   
   return (
-    <main className='flex-1 text-white p-6'>
-        <h1 className='text-6xl text-white text-center font-bold mb-8'>Todo List</h1>
+    <main className='theme-text flex-1 p-6'>
+        <h1 className='text-6xl text-center font-bold mb-8'>Todo List</h1>
         
         {error && (
           <div className='bg-red-500/30 border-2 border-red-500 rounded-lg p-4 mb-4 text-red-200 text-center'>
@@ -119,7 +104,7 @@ function Todo() {
         <div className='flex justify-between gap-6 min-h-[70vh]'>
           {/* New Task Form */}
           <div className='glass-panel w-[38%] h-fit rounded-2xl p-8'>
-            <h2 className='text-4xl font-semibold text-center mb-6 text-white'>New Task</h2>
+            <h2 className='text-4xl font-semibold text-center mb-6'>New Task</h2>
             <form className='flex flex-col gap-6' onSubmit={handleSubmit}>
               <div className='flex flex-col gap-2'>
                 <label className='text-lg font-semibold'>Title</label>
@@ -161,14 +146,14 @@ function Todo() {
 
           {/* Active Tasks */}
           <div className='glass-panel w-[60%] rounded-2xl p-8'>
-            <h2 className='text-4xl font-semibold text-center mb-6 text-white'>
+            <h2 className='text-4xl font-semibold text-center mb-6'>
               Active Tasks {taskList.length > 0 && `(${taskList.filter(t => !t.completed).length})`}
             </h2>
             
             {loading ? (
-              <div className='text-center text-2xl text-gray-300'>Loading tasks...</div>
+              <div className='theme-text-muted text-center text-2xl'>Loading tasks...</div>
             ) : taskList.length === 0 ? (
-              <div className='text-center text-2xl text-gray-300'>No tasks yet. Create one to get started!</div>
+              <div className='theme-text-muted text-center text-2xl'>No tasks yet. Create one to get started!</div>
             ) : (
               <div className='space-y-3 max-h-[60vh] overflow-y-auto'>
                 {taskList.map((task) => (
@@ -181,19 +166,19 @@ function Todo() {
                     }`}
                   >
                     <div className='flex-1'>
-                      <h3 className={`text-lg font-semibold ${task.completed ? 'line-through text-gray-400' : 'text-white'}`}>
+                      <h3 className={`text-lg font-semibold ${task.completed ? 'theme-text-subtle line-through' : 'theme-text'}`}>
                         {task.title}
                       </h3>
                     </div>
 
-                    <div className='flex items-center gap-6 text-white'>
+                    <div className='theme-text flex items-center gap-6'>
                       <div className='text-center'>
-                        <p className='text-sm text-gray-300'>Cycles</p>
+                        <p className='theme-text-muted text-sm'>Cycles</p>
                         <p className='text-lg font-bold'>{task.cycles_done}/{task.cycles}</p>
                       </div>
 
                       <div className='text-center'>
-                        <p className='text-sm text-gray-300'>Minutes</p>
+                        <p className='theme-text-muted text-sm'>Minutes</p>
                         <p className='text-lg font-bold text-yellow-300'>{task.minutes}min</p>
                       </div>
 
