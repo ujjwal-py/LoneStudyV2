@@ -9,10 +9,10 @@ function Navbar() {
   const handleLogout = async () => {
     try {
       await Api.post('/auth/logout')
-      window.location.href = '/profile'
+      window.location.href = '/auth'
     } catch (err) {
       console.log('Logout error:', err)
-      window.location.href = '/'
+      window.location.href = '/auth'
     }
   }
 
@@ -48,12 +48,7 @@ function Navbar() {
           >
             {theme === 'dark' ? 'Light mode' : 'Dark mode'}
           </button>
-          <button
-            onClick={handleLogout}
-            className='glass-button rounded-lg px-6 py-2 text-lg font-semibold hover:border-red-300/60 hover:bg-red-500/25'
-          >
-            Logout
-          </button>
+
           <Link to='/profile' className='glass-button rounded-lg px-6 py-2 text-lg font-semibold hover:border-blue-300/60 hover:bg-blue-500/25'>
             Profile
           </Link>

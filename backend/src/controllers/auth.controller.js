@@ -48,7 +48,9 @@ export const signin = async(req, res) => {
 }
 
 export const getMe = async(req, res) => {
-    return res.status(200).json(req.user);
+    const user = await UserModel.findById(req.user).select('-password');
+    if (!user) return res.status(404).json({ message: 'User not found' });
+    return res.status(200).json(user);
 }
 
 export const logout = async(req, res) => {

@@ -1,4 +1,4 @@
-import { Routes, Route } from 'react-router-dom'
+import { Routes, Route, useLocation } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import Api from './services/Api'
 import React from 'react'
@@ -13,6 +13,7 @@ import Focus from './assets/pages/Focus'
 import Hero from './assets/pages/Hero'
 import Todo from './assets/pages/Todo'
 import Sign from './assets/pages/Sign'
+import Profile from './assets/pages/Profile'
 import NotFound from './assets/pages/NotFound'
 import Settings from './assets/pages/Settings'
 import Music from './assets/components/Music'
@@ -28,6 +29,8 @@ const backgrounds = [
 function App() {
   const [user, setUser] = useState(null)
   const [authChecked, setAuthChecked] = useState(false)
+  const location = useLocation()
+  const showMusic = location.pathname !== '/auth'
   const [activeBackground, setActiveBackground] = useState(backgrounds[1].id)
   const { theme, setTheme } = useTheme()
 
@@ -74,23 +77,33 @@ function App() {
 
       <div className='relative z-10 flex min-h-screen flex-col'>
         <Navbar/>
-        <Routes className='flex-1'>
-          <Route path='/' element={<Hero/>} />
-          <Route path='/focus' element={<Focus user={user} />} />
-          <Route path='/todo' element={<Todo user={user} authChecked={authChecked} />} />
-          <Route path='/profile' element={<Sign user={user} setUser={setUser} />} />
-          <Route
-            path='/settings'
-            element={
-              <Settings
-                backgrounds={backgrounds}
-                activeBackground={activeBackground}
-                onSelectBackground={handleSelectBackground}
+        <div className='relative flex flex-1 w-full'>
+          <div className='flex-1 flex flex-col w-full'>
+            <Routes>
+              <Route path='/' element={<Hero/>} />
+              <Route path='/focus' element={<Focus user={user} />} />
+              <Route path='/todo' element={<Todo user={user} authChecked={authChecked} />} />
+              <Route path='/auth' element={<Sign user={user} setUser={setUser} />} />
+              <Route path='/profile' element={<Profile user={user} />} />
+              <Route
+                path='/settings'
+                element={
+                  <Settings
+                    backgrounds={backgrounds}
+                    activeBackground={activeBackground}
+                    onSelectBackground={handleSelectBackground}
+                  />
+                }
               />
-            }
-          />
-          <Route path='*' element={<NotFound/>} />
-        </Routes>
+              <Route path='*' element={<NotFound/>} />
+            </Routes>
+          </div>
+          {showMusic && (
+            <div className='fixed top-27 right-6 z-50'>
+              <Music />
+            </div>
+          )}
+        </div>
       </div>
     </div>
   )

@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react'
 import Api from '../../services/Api'
 import ErrorHandler from '../../utils/ErrorHandler'
 import { useNavigate } from 'react-router-dom'
-
 function Todo({user, authChecked}) {
   const navigate = useNavigate()
   
@@ -20,8 +19,12 @@ function Todo({user, authChecked}) {
   const [success, setSuccess] = useState("");
 
   useEffect(() => {
-    if (authChecked && !user) {
-      navigate('/profile', { replace: true })
+    if (authChecked) {
+      if (!user) {
+        navigate('/auth', { replace: true })
+      } else {
+        fetchTasks()
+      }
     }
   }, [authChecked, user, navigate])
 
@@ -159,11 +162,11 @@ function Todo({user, authChecked}) {
             
             {loading ? (
               <div className='theme-text-muted text-center text-2xl'>Loading tasks...</div>
-            ) : taskList.length === 0 ? (
-              <div className='theme-text-muted text-center text-2xl'>No tasks yet. Create one to get started!</div>
+            ) : taskList.filter(t => !t.completed).length === 0 ? (
+              <div className='theme-text-muted text-center text-2xl'>No active tasks yet. Create one to get started!</div>
             ) : (
               <div className='space-y-3 max-h-[60vh] overflow-y-auto'>
-                {taskList.map((task) => (
+                {taskList.filter(t => !t.completed).map((task) => (
                   <div 
                     key={task._id} 
                     className={`flex items-center justify-between gap-4 p-4 rounded-2xl border-2 transition ${

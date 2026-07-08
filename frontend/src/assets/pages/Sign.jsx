@@ -3,11 +3,22 @@ import { useNavigate } from 'react-router-dom'
 import AuthForm from '../components/AuthForm'
 import Api from '../../services/Api'
 
-function Sign({user, setUser}) {
+function Sign({ user, setUser }) {
   const [mode, setMode] = useState('signIn')
   const navigate = useNavigate()
 
-
+  // If already logged in, go straight to profile
+  useEffect(() => {
+    const checkAuth = async () => {
+      try {
+        await Api.get('/auth/me')
+        navigate('/profile', { replace: true })
+      } catch {
+        // Not signed in — stay here
+      }
+    }
+    checkAuth()
+  }, [navigate])
 
   return (
     <main className='theme-text flex flex-1 flex-col gap-5 justify-center items-center p-4'>
@@ -35,7 +46,6 @@ function Sign({user, setUser}) {
       </div>
 
       <AuthForm mode={mode} user={user} setUser={setUser} />
-
     </main>
   )
 }

@@ -43,7 +43,7 @@ function Pomodoro() {
         } catch (err) {
             // User is not authenticated, redirect to sign page
             window.alert("You need to login first")
-            navigate('/profile')
+            navigate('/auth')
         }
     }
 
@@ -121,7 +121,7 @@ function Pomodoro() {
     const restartTimer = () => {
         pauseTimer()
         setTimer('25:00')
-        setSession(`${WORK_TIME/ 60}:00`)
+        setSession(`WORK`)
     }
     
   return (

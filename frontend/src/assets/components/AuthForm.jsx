@@ -91,7 +91,7 @@ function AuthForm({ mode = 'signIn', user, setUser }) {
           userId: ""
         })
         setTimeout(() => {
-          navigate('/todo')
+          navigate('/profile')
         }, 1000)
       }
       else if (mode === 'signUp') {
@@ -115,7 +115,7 @@ function AuthForm({ mode = 'signIn', user, setUser }) {
           userId: ""
         })
         setTimeout(() => {
-          navigate('/todo')
+          navigate('/profile')
         }, 1000)
         
       }
