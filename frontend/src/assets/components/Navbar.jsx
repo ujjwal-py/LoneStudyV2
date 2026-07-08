@@ -1,19 +1,18 @@
 import React from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import Api from '../../services/Api'
 import { useTheme } from '../../utils/Context'
 
 function Navbar() {
-  const navigate = useNavigate()
   const { theme, toggleTheme } = useTheme()
 
   const handleLogout = async () => {
     try {
       await Api.post('/auth/logout')
-      navigate('/profile')
+      window.location.href = '/profile'
     } catch (err) {
       console.log('Logout error:', err)
-      navigate('/')
+      window.location.href = '/'
     }
   }
 

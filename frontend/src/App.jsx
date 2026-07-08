@@ -15,6 +15,7 @@ import Todo from './assets/pages/Todo'
 import Sign from './assets/pages/Sign'
 import NotFound from './assets/pages/NotFound'
 import Settings from './assets/pages/Settings'
+import Music from './assets/components/Music'
 
 const backgrounds = [
   { id: 'bg_1', name: 'BG 1', src: bg1, theme: 'light' },
@@ -26,6 +27,7 @@ const backgrounds = [
 
 function App() {
   const [user, setUser] = useState(null)
+  const [authChecked, setAuthChecked] = useState(false)
   const [activeBackground, setActiveBackground] = useState(backgrounds[1].id)
   const { theme, setTheme } = useTheme()
 
@@ -48,6 +50,8 @@ function App() {
         
       } catch (err) {
         console.log(err)
+      } finally {
+        setAuthChecked(true)
       }
     }
     checkAuth()
@@ -73,7 +77,7 @@ function App() {
         <Routes className='flex-1'>
           <Route path='/' element={<Hero/>} />
           <Route path='/focus' element={<Focus user={user} />} />
-          <Route path='/todo' element={<Todo user={user} />} />
+          <Route path='/todo' element={<Todo user={user} authChecked={authChecked} />} />
           <Route path='/profile' element={<Sign user={user} setUser={setUser} />} />
           <Route
             path='/settings'

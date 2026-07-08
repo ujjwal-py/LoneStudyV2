@@ -78,11 +78,11 @@ function AuthForm({ mode = 'signIn', user, setUser }) {
           email: formData.email,
           password: formData.password
         })
+        setUser(res.data.user);
         dispatch({
           type: "SUCCESS",
           payload: res.data
         })
-        setUser(state.userId);
         setFormData({
           name: "",
           email: "",
@@ -91,7 +91,7 @@ function AuthForm({ mode = 'signIn', user, setUser }) {
           userId: ""
         })
         setTimeout(() => {
-          navigate('/')
+          navigate('/todo')
         }, 1000)
       }
       else if (mode === 'signUp') {
@@ -105,8 +105,8 @@ function AuthForm({ mode = 'signIn', user, setUser }) {
           email: formData.email,
           password: formData.password
         })
+        setUser(res.data.user)
         dispatch({type: "SUCCESS", payload: res.data})
-        setUser(state.userId)
         setFormData({
           name: "",
           email: "",
@@ -115,7 +115,7 @@ function AuthForm({ mode = 'signIn', user, setUser }) {
           userId: ""
         })
         setTimeout(() => {
-          navigate('/')
+          navigate('/todo')
         }, 1000)
         
       }

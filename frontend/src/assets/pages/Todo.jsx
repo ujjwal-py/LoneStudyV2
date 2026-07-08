@@ -3,7 +3,7 @@ import Api from '../../services/Api'
 import ErrorHandler from '../../utils/ErrorHandler'
 import { useNavigate } from 'react-router-dom'
 
-function Todo({user}) {
+function Todo({user, authChecked}) {
   const navigate = useNavigate()
   
   const [taskData, setTaskData] = useState({
@@ -18,6 +18,13 @@ function Todo({user}) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+
+  useEffect(() => {
+    if (authChecked && !user) {
+      navigate('/profile', { replace: true })
+    }
+  }, [authChecked, user, navigate])
+
 
 
   const fetchTasks = async() => {
