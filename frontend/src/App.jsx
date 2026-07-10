@@ -52,7 +52,8 @@ function App() {
         setUser((prev)=> response.data)
         
       } catch (err) {
-        console.log(err)
+        window.alert("Please sign in first");
+        console.log("Please Sign in")
       } finally {
         setAuthChecked(true)
       }
@@ -84,7 +85,7 @@ function App() {
               <Route path='/focus' element={<Focus user={user} />} />
               <Route path='/todo' element={<Todo user={user} authChecked={authChecked} />} />
               <Route path='/auth' element={<Sign user={user} setUser={setUser} />} />
-              <Route path='/profile' element={<Profile user={user} />} />
+              <Route path='/profile' element={<Profile user={user} authChecked={authChecked} />} />
               <Route
                 path='/settings'
                 element={

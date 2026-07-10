@@ -29,7 +29,7 @@ function StatCard({ label, value, tone }) {
   )
 }
 
-function Profile() {
+function Profile({ user, authChecked }) {
   const navigate = useNavigate()
   const [userData, setUserData] = useState(null)
   const [selectedPeriod, setSelectedPeriod] = useState('day')
@@ -90,9 +90,19 @@ function Profile() {
     let isMounted = true
 
     const fetchInitialData = async () => {
+      if (!authChecked) return
+
+      if (!user) {
+        setLoadingProfile(false)
+        setLoadingStats(false)
+        navigate('/auth', { replace: true })
+        return
+      }
+
+      setUserData(user)
+
       try {
-        const [meRes, taskRes, minutesRes] = await Promise.all([
-          Api.get('/auth/me'),
+        const [taskRes, minutesRes] = await Promise.all([
           Api.get('/stats/total-tasks', { params: { period: 'day' } }),
           Api.get('/stats/total-minutes', { params: { period: 'day' } }),
         ])
@@ -104,7 +114,6 @@ function Profile() {
         const pending = groupedTasks.find((item) => item._id === false)?.count ?? 0
         const totalMinutes = minutesRes.data?.result?.[0]?.totalMinutes ?? 0
 
-        setUserData(meRes.data)
         setStats({
           completed,
           pending,
@@ -113,7 +122,12 @@ function Profile() {
         })
       } catch {
         if (isMounted) {
-          navigate('/auth', { replace: true })
+          setStats({
+            completed: 0,
+            pending: 0,
+            total: 0,
+            minutes: 0,
+          })
         }
       } finally {
         if (isMounted) {
@@ -128,7 +142,7 @@ function Profile() {
     return () => {
       isMounted = false
     }
-  }, [navigate])
+  }, [authChecked, navigate, user])
 
   if (loadingProfile) {
     return (
