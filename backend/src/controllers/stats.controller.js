@@ -12,7 +12,7 @@ export const getAllTasks = async (req, res) => {
 
 
 export const getTotalTask = async (req, res) => {
-   console.log(req.user)
+   // console.log(req.user)
    const {period} = req.query;
    let start;
    let end;
