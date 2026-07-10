@@ -106,7 +106,8 @@ function AuthForm({ mode = 'signIn', user, setUser }) {
           email: formData.email,
           password: formData.password
         })
-        setUser(res.data.user)
+        const meRes = await Api.get('/auth/me')
+        setUser(meRes.data)
         dispatch({type: "SUCCESS", payload: res.data})
         setFormData({
           name: "",

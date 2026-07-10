@@ -15,14 +15,15 @@ export const signup = async(req, res) => {
     req.body.password = hashedPass;
     const newUser = new UserModel(req.body);
     await newUser.save();
-    // const token = createToken(newUser._id);
-    // res.cookie("token", token, {
-    //     httpOnly:true,
-    //     secure: true,
-    //     sameSite:"None",
-    //     path:"/",
-    //     maxAge: 7*24*60*60*1000
-    // });
+
+    const token = createToken(newUser._id);
+    res.cookie("token", token, {
+        httpOnly:true,
+        sameSite:"None",
+        secure: true,
+        path:"/",
+        maxAge: 7*24*60*60*1000
+    });
     
     return res.status(200).json({message: "Succesfully Registered", user: newUser._id});
 
