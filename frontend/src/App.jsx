@@ -35,6 +35,7 @@ function App() {
   const { theme, setTheme } = useTheme()
 
   const currentBackground = backgrounds.find((item) => item.id === activeBackground) ?? backgrounds[1]
+  const currentYear = new Date().getFullYear()
 
   const handleSelectBackground = (backgroundId) => {
     const selected = backgrounds.find((item) => item.id === backgroundId)
@@ -105,6 +106,19 @@ function App() {
             </div>
           )}
         </div>
+        <footer className='relative z-10 border-t border-white/10 bg-slate-950/35 px-4 py-3 backdrop-blur-sm'>
+          <div className='mx-auto flex w-full max-w-7xl flex-col gap-1 text-center text-xs text-slate-300 sm:flex-row sm:items-center sm:justify-between sm:text-left'>
+            <p>© {currentYear} LoneStudy. All rights reserved.</p>
+            <a
+              href='https://github.com/ujjwal-py'
+              target='_blank'
+              rel='noreferrer'
+              className='font-semibold text-blue-200 transition hover:text-blue-100'
+            >
+              GitHub: ujjwal-py
+            </a>
+          </div>
+        </footer>
       </div>
     </div>
   )
