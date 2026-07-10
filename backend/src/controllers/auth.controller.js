@@ -58,7 +58,8 @@ export const getMe = async(req, res) => {
 export const logout = async(req, res) => {
     res.clearCookie("token", {
         httpOnly: true,
-        sameSite: "lax",
+        sameSite: "None",
+        secure: true,
         path: "/"
     });
 
