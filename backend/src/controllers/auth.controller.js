@@ -18,7 +18,7 @@ export const signup = async(req, res) => {
     const token = createToken(newUser._id);
     res.cookie("token", token, {
         httpOnly:true,
-        sameSite:"lax",
+        sameSite:"None",
         path:"/",
         maxAge: 7*24*60*60*1000
     });
