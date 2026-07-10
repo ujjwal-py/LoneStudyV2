@@ -35,3 +35,15 @@ export const updateTask = async (req, res) => {
    }
    return res.status(200).json({message: "Task Updated"})
 }
+
+export const getAllTasks = async (req, res) => {
+    const {status} = req.query;
+    let done;
+    if (status === "completed") {
+        done = true;
+    } else if (status === "pending") {
+        done = false;
+    }
+   const tasks = await TaskModel.find({user: req.user, completed: done});
+   return res.status(201).json(tasks);
+}

@@ -17,8 +17,6 @@ function Navbar() {
   }
 
 
-
-
   return (
     <nav className='shrink-0 p-4'>
       <div className='glass-panel flex justify-between items-center rounded-2xl px-6 py-4'>

@@ -13,6 +13,7 @@ export const userSignInValidate = z.object({
 
 export const  taskValidate = z.object({
     title: z.string().trim().min(1).max(30),
+    completed: z.boolean(),
     cycles: z.number().min(1, "Cycles can't be less than 0"),
     cycles_done: z.number().min(0),
     minutes:z.number().min(0)

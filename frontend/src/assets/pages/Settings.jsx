@@ -35,14 +35,11 @@ function Settings({ backgrounds = [], activeBackground, onSelectBackground }) {
       <div className='mx-auto max-w-7xl'>
         <header className='mb-8'>
           <h1 className='text-4xl font-bold sm:text-5xl'>Backgrounds</h1>
-          <p className='theme-text-muted mt-3 max-w-2xl text-lg'>
-            Pick a background image and the app will update immediately.
-          </p>
+
         </header>
 
         <section>
           <div className='mb-4 flex items-center justify-between gap-4'>
-            <h2 className='text-2xl font-semibold'>Available images</h2>
             <p className='theme-text-muted text-sm'>
               {backgrounds.length} options
             </p>
