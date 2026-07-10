@@ -17,7 +17,7 @@ app.use(express.json());
 app.use(cookieParser());
 
 app.use(cors({
-    origin: process.env.FRONTEND_URL,
+    origin: "https://lonestudy-frontend.onrender.com",
     credentials: true
 }))
 
