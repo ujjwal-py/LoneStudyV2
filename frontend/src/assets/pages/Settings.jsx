@@ -31,10 +31,10 @@ function BackgroundCard({ background, active, onSelect }) {
 
 function Settings({ backgrounds = [], activeBackground, onSelectBackground }) {
   return (
-    <main className='theme-text flex-1 px-6 py-8 sm:px-10'>
+    <main className='theme-text flex-1 px-4 py-6 sm:px-6 sm:py-8'>
       <div className='mx-auto max-w-7xl'>
         <header className='mb-8'>
-          <h1 className='text-4xl font-bold sm:text-5xl'>Backgrounds</h1>
+          <h1 className='text-3xl font-bold sm:text-4xl lg:text-5xl'>Backgrounds</h1>
 
         </header>
 

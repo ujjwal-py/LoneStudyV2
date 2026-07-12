@@ -17,7 +17,7 @@ function Sign() {
   }, [authChecked, navigate, user])
 
   return (
-    <main className='theme-text flex flex-1 flex-col gap-5 justify-center items-center p-4'>
+    <main className='theme-text flex flex-1 flex-col items-center justify-center gap-5 px-4 py-8 sm:px-6'>
       <div className='glass-soft flex gap-2 rounded-xl p-1.5'>
         <button
           onClick={() => setMode('signIn')}

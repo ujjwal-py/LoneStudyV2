@@ -3,55 +3,16 @@ import play from '../images/play-svgrepo-com.svg'
 import pause from '../images/pause-svgrepo-com-blue.svg'
 import restart from '../images/restart-circle-svgrepo-com.svg'
 import Api from '../../services/Api'
-import { useNavigate } from 'react-router-dom'
-import { useUser } from '../../utils/UserContext'
 
-function Pomodoro() {
+function Pomodoro({ focusTask, setFocusTask }) {
     const WORK_TIME = 1500;
     const BREAK_TIME = 300; 
-    const navigate = useNavigate()
     
     const [timer, setTimer] = useState(`${WORK_TIME / 60}:00`)
     const intervalRef = useRef(null)
     const [session, setSession] = useState('WORK')
-    const [focusTask, setFocusTask] = useState(null)
-    const [taskList, setTaskList] = useState([])
-    const [showTaskList, setShowTaskList] = useState(false)
-    const { user } = useUser()
-    
 
-
-    useEffect(() => {
-        fetchTasks()
-    }, [])
-
-    const fetchTasks = async() => {
-        try {
-            const res = await Api.get('/task/tasks', {params: {status: "pending"}})
-            setTaskList(Array.isArray(res.data) ? res.data : []);
-        }
-        catch (err) {
-            console.log('Error fetching tasks:', err)
-            setTaskList([])
-        }
-    }
-
-    const checkAuthAndShowTasks = async () => {
-        if (user) {
-            setShowTaskList(true)
-            return
-        }
-
-            window.alert("You need to login first")
-            navigate('/auth')
-    }
-
-    const selectTask = (task) => {
-        setFocusTask(task)
-        setShowTaskList(false)
-    }
-
-    const updateTaskMinutes = async(totalSeconds) => {
+    const updateTaskMinutes = async() => {
         if (!focusTask) return
         
         try {
@@ -69,9 +30,6 @@ function Pomodoro() {
                 minutes: newMinutes,
                 cycles_done: newCyclesDone
             }))
-            
-            setWorkMinutesCompleted(0)
-            fetchTasks()
         }
         catch (err) {
             console.log('Error updating task:', err)
@@ -124,32 +82,32 @@ function Pomodoro() {
     }
     
   return (
-    <div className='flex flex-1 flex-col gap-8 justify-center items-center p-6'>
+    <div className='flex flex-1 flex-col items-center gap-8 px-4 py-6 pb-28 sm:px-6 sm:pb-32'>
         {/* Timer Display */}
-        <div className='glass-soft flex flex-col gap-6 justify-center items-center rounded-[2rem] px-12 py-8'>
-            <h1 className='theme-text text-[10rem] font-bold text-center'>{timer}</h1>
-            <h1 className={`text-5xl font-bold ${session === 'WORK' ? 'text-yellow-500' : 'text-green-400'}`}>
+        <div className='glass-soft flex w-full max-w-4xl flex-col items-center gap-5 rounded-[2rem] px-4 py-6 sm:gap-6 sm:px-8 sm:py-8 lg:px-12'>
+            <h1 className='theme-text text-6xl font-bold text-center sm:text-7xl lg:text-[10rem]'>{timer}</h1>
+            <h1 className={`text-2xl font-bold sm:text-4xl lg:text-5xl ${session === 'WORK' ? 'text-yellow-500' : 'text-green-400'}`}>
                 {session} SESSION
             </h1>
 
             {/* Control Buttons */}
-            <div className='theme-text text-4xl flex gap-10'>
+            <div className='theme-text flex gap-4 text-4xl sm:gap-6 lg:gap-10'>
                 <button 
-                    className='glass-button h-14 w-14 cursor-pointer rounded-full p-2' 
+                    className='glass-button h-12 w-12 cursor-pointer rounded-full p-2 sm:h-14 sm:w-14' 
                     onClick={startTimer}
                     title='Start'
                 >
                     <img src={play} alt='play'/>
                 </button>
                 <button 
-                    className='glass-button h-14 w-14 rounded-full p-2'
+                    className='glass-button h-12 w-12 rounded-full p-2 sm:h-14 sm:w-14'
                     onClick={pauseTimer}
                     title='Pause'
                 >
                     <img src={pause} alt='pause'/>
                 </button>
                 <button 
-                    className='glass-button h-14 w-14 rounded-full p-2'
+                    className='glass-button h-12 w-12 rounded-full p-2 sm:h-14 sm:w-14'
                     onClick={restartTimer}
                     title='Restart'
                 >
@@ -159,64 +117,30 @@ function Pomodoro() {
         </div>
 
         {/* Task Selection and Display */}
-        <div className='relative'>
+        <div className='w-full max-w-4xl pb-10 sm:pb-12'>
             {!focusTask ? (
-                <button
-                    onClick={checkAuthAndShowTasks}
-                    className='glass-button rounded-2xl border-blue-300/40 bg-blue-500/25 px-8 py-4 text-2xl font-bold hover:bg-blue-500/40'
-                >
-                    Select a Task to Focus
-                </button>
+                <div className='glass-panel rounded-2xl px-6 py-5 text-center sm:px-8 sm:py-6'>
+                    <p className='theme-text text-lg font-semibold sm:text-2xl'>No task for focus</p>
+                    <p className='theme-text-muted mt-2 text-sm sm:text-base'>
+                        Pick one from the todo page to start a focus session.
+                    </p>
+                </div>
             ) : (
-                <div className='glass-panel flex justify-center gap-4 rounded-2xl p-6'>
-                    <div className='text-center'>
+                <div className='glass-panel flex flex-col gap-4 rounded-2xl p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6'>
+                    <div className='text-center sm:text-left'>
                         <p className='theme-text-muted text-lg'>Task</p>
                         <p className='theme-text text-2xl font-bold'>{focusTask.title}</p>
                     </div>
-                    <div className='text-center'>
-                        <p className='theme-text-muted text-lg'>Cycles</p>
-                        <p className='text-2xl font-bold text-yellow-300'>{focusTask.cycles_done}/{focusTask.cycles}</p>
-                    </div>
-                    <div className='text-center'>
-                        <p className='theme-text-muted text-lg'>Total Minutes</p>
-                        <p className='text-2xl font-bold text-red-300'>{focusTask.minutes}min</p>
-                    </div>
-                    <button
-                        onClick={() => setShowTaskList(!showTaskList)}
-                        className='glass-button rounded-lg px-4 py-2 font-semibold'
-                    >
-                        Change Task
-                    </button>
-                </div>
-            )}
-
-            {/* Task List Dropdown */}
-            {showTaskList && (
-                <div className='glass-panel absolute top-full mt-4 left-1/2 z-50 max-h-96 w-96 -translate-x-1/2 overflow-y-auto rounded-2xl p-4'>
-                    {taskList.length === 0 ? (
-                        <div className='theme-text text-center py-4'>
-                            No tasks available. Create a task first!
+                    <div className='flex flex-wrap justify-center gap-6 sm:justify-end'>
+                        <div className='text-center'>
+                            <p className='theme-text-muted text-sm sm:text-lg'>Cycles</p>
+                            <p className='text-2xl font-bold text-yellow-300'>{focusTask.cycles_done}/{focusTask.cycles}</p>
                         </div>
-                    ) : (
-                        <div className='space-y-2'>
-                            {taskList.map((task) => (
-                                <button
-                                    key={task._id}
-                                    onClick={() => selectTask(task)}
-                                    className={`w-full text-left p-4 rounded-lg border-2 transition ${
-                                        focusTask?._id === task._id
-                                            ? 'bg-blue-500/50 border-blue-400 theme-text'
-                                            : 'bg-white/10 border-white/15 hover:bg-white/20 theme-text backdrop-blur-sm'
-                                    }`}
-                                >
-                                    <div className='flex justify-between items-center'>
-                                        <span className='font-semibold'>{task.title}</span>
-                                        <span className='theme-text-muted text-sm'>{task.cycles_done}/{task.cycles}</span>
-                                    </div>
-                                </button>
-                            ))}
+                        <div className='text-center'>
+                            <p className='theme-text-muted text-sm sm:text-lg'>Total Minutes</p>
+                            <p className='text-2xl font-bold text-red-300'>{focusTask.minutes}min</p>
                         </div>
-                    )}
+                    </div>
                 </div>
             )}
         </div>

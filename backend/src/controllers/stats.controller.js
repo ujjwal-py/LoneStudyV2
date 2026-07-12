@@ -33,7 +33,7 @@ export const getTotalTask = async (req, res) => {
          $match: {
             user: new mongoose.Types.ObjectId(req.user),
        
-            createdAt: {
+            updatedAt: {
                $gte: start,
                $lt: end
             }
@@ -74,7 +74,7 @@ export const getTotalMinutes = async(req, res) => {
          $match: {
             user: new mongoose.Types.ObjectId(req.user),
        
-            createdAt: {
+            updatedAt: {
                $gte: start,
                $lt: end
             }

@@ -155,15 +155,15 @@ function Profile() {
   }
 
   return (
-    <main className='theme-text flex-1 px-6 py-8 sm:px-10'>
-      <div className='mx-auto flex max-w-4xl flex-col gap-8'>
-        <div className='glass-panel flex flex-col items-center gap-6 rounded-3xl p-8 sm:flex-row'>
-          <div className='flex h-24 w-24 shrink-0 select-none items-center justify-center rounded-full border-2 border-blue-400/50 bg-blue-500/30 text-5xl font-bold text-blue-200'>
+    <main className='theme-text flex-1 px-4 py-6 sm:px-6 sm:py-8'>
+      <div className='mx-auto flex max-w-5xl flex-col gap-6 sm:gap-8'>
+        <div className='glass-panel flex flex-col items-center gap-5 rounded-3xl p-6 sm:gap-6 sm:p-8 md:flex-row'>
+          <div className='flex h-20 w-20 shrink-0 select-none items-center justify-center rounded-full border-2 border-blue-400/50 bg-blue-500/30 text-4xl font-bold text-blue-200 sm:h-24 sm:w-24 sm:text-5xl'>
             {userData?.name?.[0]?.toUpperCase() ?? '?'}
           </div>
-          <div className='flex-1 text-center sm:text-left'>
-            <h1 className='text-4xl font-bold'>{userData?.name ?? '—'}</h1>
-            <p className='theme-text-muted mt-1 text-lg'>{userData?.email ?? '—'}</p>
+          <div className='flex-1 text-center md:text-left'>
+            <h1 className='text-3xl font-bold sm:text-4xl'>{userData?.name ?? '—'}</h1>
+            <p className='theme-text-muted mt-1 text-base sm:text-lg'>{userData?.email ?? '—'}</p>
             <p className='theme-text-subtle mt-1 text-sm'>
               Member since{' '}
               {userData?.createdAt
@@ -176,17 +176,17 @@ function Profile() {
             </p>
           </div>
           <button
-            className='glass-button shrink-0 rounded-xl px-6 py-2.5 font-semibold hover:border-red-300/50 hover:bg-red-500/20'
+            className='glass-button shrink-0 rounded-xl px-5 py-2.5 font-semibold hover:border-red-300/50 hover:bg-red-500/20 sm:px-6'
             onClick={handleLogout}
           >
             Sign Out
           </button>
         </div>
 
-        <section className='glass-panel rounded-3xl p-6 sm:p-7'>
+        <section className='glass-panel rounded-3xl p-5 sm:p-6 lg:p-7'>
           <div className='flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between'>
             <div>
-              <h2 className='text-2xl font-semibold'>Stats</h2>
+              <h2 className='text-xl font-semibold sm:text-2xl'>Stats</h2>
               <p className='theme-text-subtle mt-1 text-sm'>
                 Select a period to load only aggregated totals from the stats routes.
               </p>
@@ -199,7 +199,7 @@ function Profile() {
                     key={period.value}
                     type='button'
                     onClick={() => fetchStats(period.value)}
-                    className={`rounded-xl border px-4 py-2 text-sm font-semibold transition ${
+                    className={`rounded-xl border px-3 py-2 text-sm font-semibold transition sm:px-4 ${
                       active
                         ? 'border-blue-300/60 bg-blue-500/25 text-blue-100'
                         : 'border-white/10 bg-white/5 text-slate-200 hover:border-white/20 hover:bg-white/10'
@@ -218,7 +218,7 @@ function Profile() {
                 Loading {getPeriodLabel(selectedPeriod).toLowerCase()} stats...
               </div>
             ) : (
-              <div className='grid gap-4 md:grid-cols-3'>
+              <div className='grid gap-4 sm:grid-cols-2 xl:grid-cols-3'>
                 <StatCard label='Completed Tasks' value={stats.completed} tone='text-green-300' />
                 <StatCard label='Pending Tasks' value={stats.pending} tone='text-yellow-300' />
                 <StatCard label='Minutes Spent' value={formatMinutes(stats.minutes)} tone='text-purple-300' />

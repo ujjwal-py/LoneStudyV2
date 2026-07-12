@@ -29,6 +29,7 @@ function App() {
   const location = useLocation()
   const showMusic = location.pathname !== '/auth'
   const [activeBackground, setActiveBackground] = useState(backgrounds[1].id)
+  const [focusTask, setFocusTask] = useState(null)
   const { theme, setTheme } = useTheme()
 
   const currentBackground = backgrounds.find((item) => item.id === activeBackground) ?? backgrounds[1]
@@ -43,10 +44,14 @@ function App() {
     setTheme(selected.theme)
   }
 
+  const handleClearFocusTask = () => {
+    setFocusTask(null)
+  }
+
 
   return (
     
-    <div className='relative min-h-screen bg-slate-950'>
+    <div className='relative min-h-screen overflow-x-hidden bg-slate-950'>
       <div className='pointer-events-none fixed inset-0 z-0' style={{
         backgroundImage: `url(${currentBackground.src})`,
         backgroundSize: "cover",
@@ -61,13 +66,13 @@ function App() {
       />
 
       <div className='relative z-10 flex min-h-screen flex-col'>
-        <Navbar/>
-        <div className='relative flex flex-1 w-full'>
+        <Navbar onClearFocusTask={handleClearFocusTask} />
+        <div className='relative flex flex-1 w-full overflow-x-hidden'>
           <div className='flex-1 flex flex-col w-full'>
             <Routes>
               <Route path='/' element={<Hero/>} />
-              <Route path='/focus' element={<Focus />} />
-              <Route path='/todo' element={<Todo />} />
+              <Route path='/focus' element={<Focus focusTask={focusTask} setFocusTask={setFocusTask} />} />
+              <Route path='/todo' element={<Todo focusTask={focusTask} setFocusTask={setFocusTask} />} />
               <Route path='/auth' element={<Sign />} />
               <Route path='/profile' element={<Profile />} />
               <Route
@@ -90,7 +95,7 @@ function App() {
           )}
         </div>
         <footer className='relative z-10 border-t border-white/10 bg-slate-950/35 px-4 py-3 backdrop-blur-sm'>
-          <div className='mx-auto flex w-full max-w-7xl flex-col gap-1 text-center text-xs text-slate-300 sm:flex-row sm:items-center sm:justify-between sm:text-left'>
+          <div className='mx-auto flex w-full max-w-7xl flex-col gap-2 text-center text-xs text-slate-300 sm:flex-row sm:items-center sm:justify-between sm:text-left'>
             <p>© {currentYear} LoneStudy. All rights reserved.</p>
             <a
               href='https://github.com/ujjwal-py'
