@@ -1,6 +1,5 @@
 import { Routes, Route, useLocation } from 'react-router-dom'
-import { useEffect, useState } from 'react'
-import Api from './services/Api'
+import { useState } from 'react'
 import React from 'react'
 import Navbar from './assets/components/Navbar'
 import { useTheme } from './utils/Context'
@@ -27,8 +26,6 @@ const backgrounds = [
 ]
 
 function App() {
-  const [user, setUser] = useState(null)
-  const [authChecked, setAuthChecked] = useState(false)
   const location = useLocation()
   const showMusic = location.pathname !== '/auth'
   const [activeBackground, setActiveBackground] = useState(backgrounds[1].id)
@@ -46,21 +43,7 @@ function App() {
     setTheme(selected.theme)
   }
 
-    useEffect(() => {
-    const checkAuth = async () => {
-      try {
-        const response = await  Api.get('/auth/me')
-        setUser((prev)=> response.data)
-        
-      } catch (err) {
-        window.alert("Please sign in first");
-        console.log("Please Sign in")
-      } finally {
-        setAuthChecked(true)
-      }
-    }
-    checkAuth()
-  }, [])
+
   return (
     
     <div className='relative min-h-screen bg-slate-950'>
@@ -83,10 +66,10 @@ function App() {
           <div className='flex-1 flex flex-col w-full'>
             <Routes>
               <Route path='/' element={<Hero/>} />
-              <Route path='/focus' element={<Focus user={user} />} />
-              <Route path='/todo' element={<Todo user={user} authChecked={authChecked} />} />
-              <Route path='/auth' element={<Sign user={user} setUser={setUser} />} />
-              <Route path='/profile' element={<Profile user={user} authChecked={authChecked} />} />
+              <Route path='/focus' element={<Focus />} />
+              <Route path='/todo' element={<Todo />} />
+              <Route path='/auth' element={<Sign />} />
+              <Route path='/profile' element={<Profile />} />
               <Route
                 path='/settings'
                 element={

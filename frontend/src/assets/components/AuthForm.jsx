@@ -1,9 +1,11 @@
-import React, { useState, useReducer, act } from 'react'
+import React, { useState, useReducer } from 'react'
 import Api from '../../services/Api'
 import { useNavigate } from 'react-router-dom'
+import { useUser } from '../../utils/UserContext'
 
-function AuthForm({ mode = 'signIn', user, setUser }) {
+function AuthForm({ mode = 'signIn' }) {
   const navigate = useNavigate()
+  const { refreshUser } = useUser()
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -78,8 +80,7 @@ function AuthForm({ mode = 'signIn', user, setUser }) {
           email: formData.email,
           password: formData.password
         })
-        const meRes = await Api.get('/auth/me')
-        setUser(meRes.data)
+        await refreshUser()
         dispatch({
           type: "SUCCESS",
           payload: res.data
@@ -106,8 +107,8 @@ function AuthForm({ mode = 'signIn', user, setUser }) {
           email: formData.email,
           password: formData.password
         })
-        const meRes = await Api.get('/auth/me')
-        setUser(meRes.data)
+        await refreshUser()
+
         dispatch({type: "SUCCESS", payload: res.data})
         setFormData({
           name: "",

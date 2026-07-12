@@ -1,9 +1,12 @@
-import React, { useState, useEffect } from 'react'
+import React, { useEffect, useState } from 'react'
 import Api from '../../services/Api'
 import ErrorHandler from '../../utils/ErrorHandler'
 import { useNavigate } from 'react-router-dom'
-function Todo({user, authChecked}) {
+import { useUser } from '../../utils/UserContext'
+
+function Todo() {
   const navigate = useNavigate()
+  const { user, authChecked } = useUser()
   
   const [taskData, setTaskData] = useState({
     title: "",
@@ -19,21 +22,23 @@ function Todo({user, authChecked}) {
   const [success, setSuccess] = useState("");
 
   useEffect(() => {
-    if (authChecked) {
-      if (!user) {
-        navigate('/auth', { replace: true })
-      } else {
-        fetchTasks()
-      }
+    if (!authChecked) return
+
+    if (!user) {
+      window.alert("You need to login to use this feature")
+      navigate('/auth', { replace: true })
+      return
     }
-  }, [authChecked, user, navigate])
+
+    fetchTasks()
+  }, [authChecked, navigate, user])
 
 
 
   const fetchTasks = async() => {
     setLoading(true)
     try {
-      const res = await Api.get('/stats/tasks');
+      const res = await Api.get('/task/tasks', {params: {status: "pending"}});
       // Ensure we always set an array
       setTaskList(Array.isArray(res.data) ? res.data : []);
     }

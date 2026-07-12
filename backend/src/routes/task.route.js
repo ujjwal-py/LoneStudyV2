@@ -7,7 +7,7 @@ import { taskValidate } from "../../utils/validators.js";
 const router = e.Router();
 
 router.use(protect);
-router.get('/get-tasks', protect, getAllTasks);
+router.get('/tasks', protect, getAllTasks);
 router.post('/newtask', validateSchema(taskValidate), addTask);
 router.put('/update/:id', protect, updateTask);
 

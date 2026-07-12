@@ -4,6 +4,14 @@ import jwt from 'jsonwebtoken'
 import bcrypt from 'bcrypt'
 import { createToken } from "../../utils/token.js";
 
+const cookieOptions = {
+    httpOnly: true,
+    sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+    secure: process.env.NODE_ENV === "production",
+    path: "/",
+    maxAge: 7 * 24 * 60 * 60 * 1000
+};
+
 export const signup = async(req, res) => {
    const {email} = req.body;
    const user = await UserModel.findOne({email:email});
@@ -17,13 +25,7 @@ export const signup = async(req, res) => {
     await newUser.save();
 
     const token = createToken(newUser._id);
-    res.cookie("token", token, {
-        httpOnly:true,
-        sameSite:"None",
-        secure: true,
-        path:"/",
-        maxAge: 7*24*60*60*1000
-    });
+    res.cookie("token", token, cookieOptions);
     
     return res.status(200).json({message: "Succesfully Registered", user: newUser._id});
 
@@ -40,13 +42,7 @@ export const signin = async(req, res) => {
         return res.status(400).json({message: "Wrong password"})
     }
     const token = createToken(user._id);
-    res.cookie("token", token, {
-        httpOnly:true,
-        sameSite:"None",
-        secure: true,
-        path:"/",
-        maxAge: 7*24*60*60*1000
-    });
+    res.cookie("token", token, cookieOptions);
     return res.status(201).json({message: "Successfully signed in", user: user._id})
 }
 
@@ -57,15 +53,9 @@ export const getMe = async(req, res) => {
 }
 
 export const logout = async(req, res) => {
-    res.clearCookie("token", {
-        httpOnly: true,
-        sameSite: "None",
-        secure: true,
-        path: "/"
-    });
+    res.clearCookie("token", cookieOptions);
 
     return res.status(200).json({
         message: "Successfully logged out"
     });
 }
-

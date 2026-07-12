@@ -4,6 +4,7 @@ import pause from '../images/pause-svgrepo-com-blue.svg'
 import restart from '../images/restart-circle-svgrepo-com.svg'
 import Api from '../../services/Api'
 import { useNavigate } from 'react-router-dom'
+import { useUser } from '../../utils/UserContext'
 
 function Pomodoro() {
     const WORK_TIME = 1500;
@@ -16,6 +17,7 @@ function Pomodoro() {
     const [focusTask, setFocusTask] = useState(null)
     const [taskList, setTaskList] = useState([])
     const [showTaskList, setShowTaskList] = useState(false)
+    const { user } = useUser()
     
 
 
@@ -25,9 +27,8 @@ function Pomodoro() {
 
     const fetchTasks = async() => {
         try {
-            const res = await Api.get('/stats/tasks')
-            const incompleteTasks = res.data.filter(task => !task.completed)
-            setTaskList(Array.isArray(incompleteTasks) ? incompleteTasks : [])
+            const res = await Api.get('/task/tasks', {params: {status: "pending"}})
+            setTaskList(Array.isArray(res.data) ? res.data : []);
         }
         catch (err) {
             console.log('Error fetching tasks:', err)
@@ -36,15 +37,13 @@ function Pomodoro() {
     }
 
     const checkAuthAndShowTasks = async () => {
-        try {
-            await Api.get('/auth/me')
-            // User is authenticated, show task list
+        if (user) {
             setShowTaskList(true)
-        } catch (err) {
-            // User is not authenticated, redirect to sign page
+            return
+        }
+
             window.alert("You need to login first")
             navigate('/auth')
-        }
     }
 
     const selectTask = (task) => {

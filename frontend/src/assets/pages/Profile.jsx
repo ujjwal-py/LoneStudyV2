@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import Api from '../../services/Api'
+import { useUser } from '../../utils/UserContext'
 
 const PERIODS = [
   { value: 'day', label: 'Today' },
@@ -29,8 +30,9 @@ function StatCard({ label, value, tone }) {
   )
 }
 
-function Profile({ user, authChecked }) {
+function Profile() {
   const navigate = useNavigate()
+  const { user, authChecked } = useUser()
   const [userData, setUserData] = useState(null)
   const [selectedPeriod, setSelectedPeriod] = useState('day')
   const [stats, setStats] = useState({

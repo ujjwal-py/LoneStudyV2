@@ -1,24 +1,20 @@
 import React, { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import AuthForm from '../components/AuthForm'
-import Api from '../../services/Api'
+import { useUser } from '../../utils/UserContext'
 
-function Sign({ user, setUser }) {
+function Sign() {
   const [mode, setMode] = useState('signIn')
   const navigate = useNavigate()
+  const { user, authChecked } = useUser()
 
-  // If already logged in, go straight to profile
   useEffect(() => {
-    const checkAuth = async () => {
-      try {
-        await Api.get('/auth/me')
-        navigate('/profile', { replace: true })
-      } catch {
-        // Not signed in — stay here
-      }
+    if (!authChecked) return
+
+    if (user) {
+      navigate('/profile', { replace: true })
     }
-    checkAuth()
-  }, [navigate])
+  }, [authChecked, navigate, user])
 
   return (
     <main className='theme-text flex flex-1 flex-col gap-5 justify-center items-center p-4'>
@@ -45,7 +41,7 @@ function Sign({ user, setUser }) {
         </button>
       </div>
 
-      <AuthForm mode={mode} user={user} setUser={setUser} />
+      <AuthForm mode={mode} />
     </main>
   )
 }

@@ -2,13 +2,16 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 import { ThemeProvider } from './utils/Context.jsx'
+import { UserProvider } from './utils/UserContext.jsx'
 import './index.css'
 import App from './App.jsx'
 
 createRoot(document.getElementById('root')).render(
   <BrowserRouter>
-    <ThemeProvider>
-        <App />
-    </ThemeProvider>
+    <UserProvider>
+      <ThemeProvider>
+          <App />
+      </ThemeProvider>
+    </UserProvider>
   </BrowserRouter>,
 )
