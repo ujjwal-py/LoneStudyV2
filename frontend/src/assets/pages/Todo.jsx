@@ -3,11 +3,10 @@ import Api from '../../services/Api'
 import ErrorHandler from '../../utils/ErrorHandler'
 import { useNavigate } from 'react-router-dom'
 import { useUser } from '../../utils/UserContext'
+import useFetch from '../hooks/useFetch'
 
-function Todo({ focusTask, setFocusTask }) {
-  const navigate = useNavigate()
-  const { user, authChecked } = useUser()
-  
+
+function NewTask({refresh, setRefresh}) {
   const [taskData, setTaskData] = useState({
     title: "",
     cycles: 1,
@@ -16,41 +15,19 @@ function Todo({ focusTask, setFocusTask }) {
     completed: false
   })
 
-  const [taskList, setTaskList] = useState([]);
+  const [data, setdata] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
+  const [success, setSuccess] = useState("")
 
-  useEffect(() => {
-    if (!authChecked) return
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setTaskData((prev) => ({
+        ...prev,
+        [name]: name === 'cycles' ? parseInt(value) : value
+    }));
+  };
 
-    if (!user) {
-      window.alert("You need to login to use this feature")
-      navigate('/auth', { replace: true })
-      return
-    }
-
-    fetchTasks()
-  }, [authChecked, navigate, user])
-
-
-
-  const fetchTasks = async() => {
-    setLoading(true)
-    try {
-      const res = await Api.get('/task/tasks', {params: {status: "pending"}});
-      // Ensure we always set an array
-      setTaskList(Array.isArray(res.data) ? res.data : []);
-    }
-    catch (err) {
-      console.log(err);
-      setError(ErrorHandler.formatError(err))
-      setTaskList([]) // Set empty array on error
-    }
-    finally {
-      setLoading(false)
-    }
-  }
 
   const handleSubmit = async(e) => {
     e.preventDefault();
@@ -73,20 +50,122 @@ function Todo({ focusTask, setFocusTask }) {
         minutes: 0,
         completed: false
       })
-      fetchTasks()
+      setRefresh((prev)=> !prev)
     }
     catch (err) {
       setError(ErrorHandler.formatError(err))
     }
   }
 
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setTaskData((prev) => ({
-        ...prev,
-        [name]: name === 'cycles' ? parseInt(value) : value
-    }));
-  };
+  return (
+    <aside className='glass-panel h-fit w-full rounded-3xl p-5 sm:p-6 lg:w-[38%] lg:p-8'>
+      <div className='mb-6 space-y-2'>
+
+        <h2 className='text-2xl font-semibold sm:text-3xl lg:text-4xl'>
+          New Task
+        </h2>
+        <p className='max-w-md text-sm text-slate-300 sm:text-base'>
+          Add a focused task and set how many cycles you want to complete.
+        </p>
+      </div>
+
+      {error && (
+        <div className='mb-4 rounded-2xl border border-red-400/50 bg-red-500/20 px-4 py-3 text-center text-sm font-medium text-red-100 shadow-lg shadow-red-950/10'>
+          {error}
+        </div>
+      )}
+
+      {success && (
+        <div className='mb-4 rounded-2xl border border-emerald-400/50 bg-emerald-500/20 px-4 py-3 text-center text-sm font-medium text-emerald-100 shadow-lg shadow-emerald-950/10'>
+          {success}
+        </div>
+      )}
+
+      <form className='space-y-5' onSubmit={handleSubmit}>
+        <div className='space-y-2'>
+          <label className='text-sm font-semibold tracking-wide text-slate-100 sm:text-base'>
+            Title
+          </label>
+          <input
+            placeholder='Enter task title'
+            className='glass-input w-full rounded-2xl px-4 py-3 text-base placeholder:italic sm:text-lg'
+            type='text'
+            name='title'
+            value={taskData.title}
+            onChange={handleChange}
+            required
+          />
+        </div>
+
+        <div className='space-y-2'>
+          <label className='text-sm font-semibold tracking-wide text-slate-100 sm:text-base'>
+            Number of Cycles
+          </label>
+          <input
+            type='number'
+            min={1}
+            max={100}
+            step={1}
+            className='glass-input w-full rounded-2xl px-4 py-3 text-base sm:text-lg'
+            name='cycles'
+            value={taskData.cycles}
+            onChange={handleChange}
+            required
+          />
+        </div>
+
+
+
+        <button
+          type='submit'
+          disabled={loading}
+          className='glass-button flex w-full items-center justify-center gap-2 rounded-2xl border-blue-300/40 bg-gradient-to-r from-blue-500/30 to-cyan-500/25 px-4 py-3 text-base font-semibold tracking-wide hover:from-blue-500/40 hover:to-cyan-500/35 disabled:cursor-not-allowed disabled:opacity-50 sm:text-lg'
+        >
+          <span className='text-lg leading-none'>{loading ? 'Adding...' : '+'}</span>
+          <span>{loading ? 'Adding Task' : 'Add Task'}</span>
+        </button>
+      </form>
+    </aside>
+  )
+}
+
+function Todo({ focusTask, setFocusTask }) {
+  const navigate = useNavigate()
+  const { user, authChecked } = useUser()
+  const [refresh, setRefresh] = useState(false)
+  const {data, error, loading} = useFetch('/task/tasks', {status: "pending"}, refresh);
+
+  useEffect(() => {
+    if (!authChecked) return
+
+    if (!user) {
+      window.alert("You need to login to use this feature")
+      navigate('/auth', { replace: true })
+      return
+    }
+
+  }, [authChecked, navigate, user])
+
+
+
+  // const fetchTasks = async() => {
+  //   setLoading(true)
+  //   try {
+  //     const res = await Api.get('/task/tasks', {params: {status: "pending"}});
+  //     // Ensure we always set an array
+  //     setdata(Array.isArray(res.data) ? res.data : []);
+  //   }
+  //   catch (err) {
+  //     console.log(err);
+  //     setError(ErrorHandler.formatError(err))
+  //     setdata([]) // Set empty array on error
+  //   }
+  //   finally {
+  //     setLoading(false)
+  //   }
+  // }
+
+  
 
   const handleCompleteTask = async(taskId) => {
     try {
@@ -96,7 +175,7 @@ function Todo({ focusTask, setFocusTask }) {
       if (focusTask?._id === taskId) {
         setFocusTask(null)
       }
-      fetchTasks()
+      setRefresh((prev)=> !prev)
     }
     catch (err) {
       console.log(err)
@@ -111,75 +190,23 @@ function Todo({ focusTask, setFocusTask }) {
   return (
     <main className='theme-text flex-1 px-4 py-6 sm:px-6'>
         <h1 className='mb-8 text-center text-4xl font-bold sm:text-5xl lg:text-6xl'>Todo List</h1>
-        
-        {error && (
-          <div className='bg-red-500/30 border-2 border-red-500 rounded-lg p-4 mb-4 text-red-200 text-center'>
-            {error}
-          </div>
-        )}
-
-        {success && (
-          <div className='bg-green-500/30 border-2 border-green-500 rounded-lg p-4 mb-4 text-green-200 text-center'>
-            {success}
-          </div>
-        )}
-
         <div className='flex min-h-[70vh] flex-col gap-6 lg:flex-row'>
-          {/* New Task Form */}
-          <div className='glass-panel h-fit w-full rounded-2xl p-5 sm:p-6 lg:w-[38%] lg:p-8'>
-            <h2 className='mb-6 text-center text-2xl font-semibold sm:text-3xl lg:text-4xl'>New Task</h2>
-            <form className='flex flex-col gap-6' onSubmit={handleSubmit}>
-              <div className='flex flex-col gap-2'>
-                <label className='text-sm font-semibold sm:text-lg'>Title</label>
-                <input 
-                  placeholder='Enter task title'
-                  className='glass-input rounded-xl p-3 text-base sm:text-lg'
-                  type='text' 
-                  name='title'
-                  value={taskData.title}
-                  onChange={handleChange}
-                  required
-                /> 
-              </div>
-
-              <div className='flex flex-col gap-2'>
-                <label className='text-sm font-semibold sm:text-lg'>Number of Cycles</label>
-                <input 
-                  type='number' 
-                  min={1} 
-                  max={100} 
-                  step={1}
-                  className='glass-input rounded-xl p-3 text-base sm:text-lg'
-                  name='cycles'
-                  value={taskData.cycles}
-                  onChange={handleChange}
-                  required
-                /> 
-              </div>
-
-              <button 
-                type='submit'
-                disabled={loading}
-                className='glass-button cursor-pointer rounded-xl border-blue-300/40 bg-blue-500/30 p-3 text-base font-bold hover:bg-blue-500/45 disabled:cursor-not-allowed disabled:opacity-50 sm:text-xl'
-              >
-                {loading ? 'Adding...' : 'Add Task'}
-              </button>
-            </form>
-          </div>
+        <NewTask refresh={refresh} setRefresh={setRefresh} />
+        
 
           {/* Active Tasks */}
           <div className='glass-panel w-full rounded-2xl p-5 sm:p-6 lg:w-[60%] lg:p-8'>
             <h2 className='mb-6 text-center text-2xl font-semibold sm:text-3xl lg:text-4xl'>
-              Active Tasks {taskList.length > 0 && `(${taskList.filter(t => !t.completed).length})`}
+              Active Tasks {data?.length > 0 && `(${data.filter(t => !t.completed).length})`}
             </h2>
             
             {loading ? (
               <div className='theme-text-muted text-center text-lg sm:text-2xl'>Loading tasks...</div>
-            ) : taskList.filter(t => !t.completed).length === 0 ? (
+            ) : data?.filter(t => !t.completed).length === 0 ? (
               <div className='theme-text-muted text-center text-lg sm:text-2xl'>No active tasks yet. Create one to get started!</div>
             ) : (
               <div className='space-y-3 max-h-[60vh] overflow-y-auto'>
-                {taskList.filter(t => !t.completed).map((task) => (
+                {data?.filter(t => !t.completed).map((task) => (
                   <div 
                     key={task._id} 
                   className={`flex flex-col gap-4 rounded-2xl border-2 p-4 transition sm:flex-row sm:items-center sm:justify-between ${
@@ -217,7 +244,6 @@ function Todo({ focusTask, setFocusTask }) {
                       >
                         Focus
                       </button>
-
                       {!task.completed && (
                         <button
                           onClick={() => handleCompleteTask(task._id)}

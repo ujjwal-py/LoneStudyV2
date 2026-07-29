@@ -3,6 +3,8 @@ import play from '../images/play-svgrepo-com.svg'
 import pause from '../images/pause-svgrepo-com-blue.svg'
 import restart from '../images/restart-circle-svgrepo-com.svg'
 import Api from '../../services/Api'
+import { timerAtom } from '../store/atoms/atoms'
+import { useRecoilValue, useSetRecoilState } from 'recoil'
 
 const WORK_TIME = 25 * 60;
 const BREAK_TIME = 5 * 60;
@@ -15,7 +17,10 @@ function formatTime(totalSeconds) {
 
 function Pomodoro({ focusTask, setFocusTask }) {
   const [session, setSession] = useState('WORK')
-  const [timer, setTimer] = useState(formatTime(WORK_TIME))
+  // const [timer, setTimer] = useState(formatTime(WORK_TIME))
+  const setTimer = useSetRecoilState(timerAtom);
+  const timer = useRecoilValue(timerAtom);
+
   const intervalRef = useRef(null)
   const endTimeRef = useRef(Date.now() + WORK_TIME * 1000)
   const remainingSecondsRef = useRef(WORK_TIME)
