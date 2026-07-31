@@ -6,7 +6,7 @@ import { useUser } from '../../utils/UserContext'
 import useFetch from '../hooks/useFetch'
 
 
-function NewTask({refresh, setRefresh}) {
+function NewTask({fetchData}) {
   const [taskData, setTaskData] = useState({
     title: "",
     cycles: 1,
@@ -50,7 +50,7 @@ function NewTask({refresh, setRefresh}) {
         minutes: 0,
         completed: false
       })
-      setRefresh((prev)=> !prev)
+      fetchData();
     }
     catch (err) {
       setError(ErrorHandler.formatError(err))
@@ -131,9 +131,11 @@ function NewTask({refresh, setRefresh}) {
 
 function Todo({ focusTask, setFocusTask }) {
   const navigate = useNavigate()
-  const { user, authChecked } = useUser()
+  const {user, authChecked } = useUser()
   const [refresh, setRefresh] = useState(false)
-  const {data, error, loading} = useFetch('/task/tasks', {status: "pending"}, refresh);
+  const {data, error, loading, fetchData} = useFetch('/task/tasks?status=pending');
+  console.log("data fetched");
+
 
   useEffect(() => {
     if (!authChecked) return
@@ -147,26 +149,6 @@ function Todo({ focusTask, setFocusTask }) {
   }, [authChecked, navigate, user])
 
 
-
-  // const fetchTasks = async() => {
-  //   setLoading(true)
-  //   try {
-  //     const res = await Api.get('/task/tasks', {params: {status: "pending"}});
-  //     // Ensure we always set an array
-  //     setdata(Array.isArray(res.data) ? res.data : []);
-  //   }
-  //   catch (err) {
-  //     console.log(err);
-  //     setError(ErrorHandler.formatError(err))
-  //     setdata([]) // Set empty array on error
-  //   }
-  //   finally {
-  //     setLoading(false)
-  //   }
-  // }
-
-  
-
   const handleCompleteTask = async(taskId) => {
     try {
       await Api.put(`/task/update/${taskId}`, {
@@ -175,7 +157,7 @@ function Todo({ focusTask, setFocusTask }) {
       if (focusTask?._id === taskId) {
         setFocusTask(null)
       }
-      setRefresh((prev)=> !prev)
+      fetchData();
     }
     catch (err) {
       console.log(err)
@@ -191,7 +173,7 @@ function Todo({ focusTask, setFocusTask }) {
     <main className='theme-text flex-1 px-4 py-6 sm:px-6'>
         <h1 className='mb-8 text-center text-4xl font-bold sm:text-5xl lg:text-6xl'>Todo List</h1>
         <div className='flex min-h-[70vh] flex-col gap-6 lg:flex-row'>
-        <NewTask refresh={refresh} setRefresh={setRefresh} />
+        <NewTask fetchData={fetchData} />
         
 
           {/* Active Tasks */}

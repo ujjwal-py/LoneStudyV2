@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import Api from '../../services/Api'
 import { useUser } from '../../utils/UserContext'
+import useFetch from '../hooks/useFetch'
 
 const PERIODS = [
   { value: 'day', label: 'Today' },
@@ -33,141 +34,69 @@ function StatCard({ label, value, tone }) {
 function Profile() {
   const navigate = useNavigate()
   const { user, authChecked } = useUser()
-  const [userData, setUserData] = useState(null)
   const [selectedPeriod, setSelectedPeriod] = useState('day')
-  const [stats, setStats] = useState({
-    completed: 0,
-    pending: 0,
-    total: 0,
-    minutes: 0,
-  })
-  const [loadingProfile, setLoadingProfile] = useState(true)
-  const [loadingStats, setLoadingStats] = useState(true)
+
+  useEffect(() => {
+    if (!authChecked) return
+
+    if (!user) {
+      window.alert('You need to login to use this feature')
+      navigate('/auth', { replace: true })
+    }
+  }, [authChecked, navigate, user])
+
+
+  const {
+    data: taskRes,
+    loading: taskLoading,
+    error: taskError,
+  } = useFetch(`/stats/total-tasks?period=${selectedPeriod}`)
+
+  const {
+    data: minutesRes,
+    loading: minLoading,
+    error: minError,
+  } = useFetch(`/stats/total-minutes?period=${selectedPeriod}`)
+
+  const groupedTasks = Array.isArray(taskRes?.result) ? taskRes.result : []
+  const completed = groupedTasks.find((item) => item._id === true)?.count ?? 0
+  const pending = groupedTasks.find((item) => item._id === false)?.count ?? 0
+  const totalMinutes = minutesRes?.result?.[0]?.totalMinutes ?? 0
+  const isLoading = taskLoading || minLoading
+  const stats = {
+    completed,
+    pending,
+    total: completed + pending,
+    minutes: totalMinutes,
+  }
+
 
   const handleLogout = async () => {
     try {
       await Api.post('/auth/logout')
-      window.location.href = '/auth'
+      window.location.href = '/auth' // not using useUser
     } catch (err) {
       console.log('Logout error:', err)
       window.location.href = '/auth'
     }
   }
 
-  const fetchStats = async (period) => {
-    setSelectedPeriod(period)
-    setLoadingStats(true)
 
-    try {
-      const [taskRes, minutesRes] = await Promise.all([
-        Api.get('/stats/total-tasks', { params: { period } }),
-        Api.get('/stats/total-minutes', { params: { period } }),
-      ])
-
-      const groupedTasks = Array.isArray(taskRes.data?.result) ? taskRes.data.result : []
-      const completed = groupedTasks.find((item) => item._id === true)?.count ?? 0
-      const pending = groupedTasks.find((item) => item._id === false)?.count ?? 0
-      const totalMinutes = minutesRes.data?.result?.[0]?.totalMinutes ?? 0
-
-      setStats({
-        completed,
-        pending,
-        total: completed + pending,
-        minutes: totalMinutes,
-      })
-    } catch (err) {
-      console.log('Error fetching profile stats:', err)
-      setStats({
-        completed: 0,
-        pending: 0,
-        total: 0,
-        minutes: 0,
-      })
-    } finally {
-      setLoadingStats(false)
-    }
-  }
-
-  useEffect(() => {
-    let isMounted = true
-
-    const fetchInitialData = async () => {
-      if (!authChecked) return
-
-      if (!user) {
-        setLoadingProfile(false)
-        setLoadingStats(false)
-        navigate('/auth', { replace: true })
-        return
-      }
-
-      setUserData(user)
-
-      try {
-        const [taskRes, minutesRes] = await Promise.all([
-          Api.get('/stats/total-tasks', { params: { period: 'day' } }),
-          Api.get('/stats/total-minutes', { params: { period: 'day' } }),
-        ])
-
-        if (!isMounted) return
-
-        const groupedTasks = Array.isArray(taskRes.data?.result) ? taskRes.data.result : []
-        const completed = groupedTasks.find((item) => item._id === true)?.count ?? 0
-        const pending = groupedTasks.find((item) => item._id === false)?.count ?? 0
-        const totalMinutes = minutesRes.data?.result?.[0]?.totalMinutes ?? 0
-
-        setStats({
-          completed,
-          pending,
-          total: completed + pending,
-          minutes: totalMinutes,
-        })
-      } catch {
-        if (isMounted) {
-          setStats({
-            completed: 0,
-            pending: 0,
-            total: 0,
-            minutes: 0,
-          })
-        }
-      } finally {
-        if (isMounted) {
-          setLoadingProfile(false)
-          setLoadingStats(false)
-        }
-      }
-    }
-
-    fetchInitialData()
-
-    return () => {
-      isMounted = false
-    }
-  }, [authChecked, navigate, user])
-
-  if (loadingProfile) {
-    return (
-      <main className='theme-text flex flex-1 items-center justify-center'>
-        <p className='text-2xl animate-pulse'>Loading profile...</p>
-      </main>
-    )
-  }
 
   return (
     <main className='theme-text flex-1 px-4 py-6 sm:px-6 sm:py-8'>
       <div className='mx-auto flex max-w-5xl flex-col gap-6 sm:gap-8'>
         <div className='glass-panel flex flex-col items-center gap-5 rounded-3xl p-6 sm:gap-6 sm:p-8 md:flex-row'>
           <div className='flex h-20 w-20 shrink-0 select-none items-center justify-center rounded-full border-2 border-blue-400/50 bg-blue-500/30 text-4xl font-bold text-blue-200 sm:h-24 sm:w-24 sm:text-5xl'>
-            {userData?.name?.[0]?.toUpperCase() ?? '?'}
+            {user?.name?.[0]?.toUpperCase() ?? '?'}
           </div>
           <div className='flex-1 text-center md:text-left'>
-            <h1 className='text-3xl font-bold sm:text-4xl'>{userData?.name ?? '—'}</h1>
-            <p className='theme-text-muted mt-1 text-base sm:text-lg'>{userData?.email ?? '—'}</p>
+            <h1 className='text-3xl font-bold sm:text-4xl'>{user?.name ?? '—'}</h1>
+            <p className='theme-text-muted mt-1 text-base sm:text-lg'>{user?.email ?? '—'}</p>
             <p className='theme-text-subtle mt-1 text-sm'>
               Member since{' '}
-              {userData?.createdAt
-                ? new Date(userData.createdAt).toLocaleDateString('en-US', {
+              {user?.createdAt
+                ? new Date(user.createdAt).toLocaleDateString('en-US', {
                     year: 'numeric',
                     month: 'long',
                     day: 'numeric',
@@ -198,7 +127,7 @@ function Profile() {
                   <button
                     key={period.value}
                     type='button'
-                    onClick={() => fetchStats(period.value)}
+                    onClick={() => setSelectedPeriod(period.value)}
                     className={`rounded-xl border px-3 py-2 text-sm font-semibold transition sm:px-4 ${
                       active
                         ? 'border-blue-300/60 bg-blue-500/25 text-blue-100'
@@ -212,22 +141,23 @@ function Profile() {
             </div>
           </div>
 
-          <div className='mt-6'>
-            {loadingStats ? (
-              <div className='glass-soft rounded-2xl p-6 text-center theme-text-muted'>
+          <div className='mt-6 space-y-3'>
+            {isLoading && (
+              <div className='theme-text-subtle text-center text-sm' aria-live='polite'>
                 Loading {getPeriodLabel(selectedPeriod).toLowerCase()} stats...
               </div>
-            ) : (
-              <div className='grid gap-4 sm:grid-cols-2 xl:grid-cols-3'>
-                <StatCard label='Completed Tasks' value={stats.completed} tone='text-green-300' />
-                <StatCard label='Pending Tasks' value={stats.pending} tone='text-yellow-300' />
-                <StatCard label='Minutes Spent' value={formatMinutes(stats.minutes)} tone='text-purple-300' />
-              </div>
             )}
+
+            <div className={`grid gap-4 sm:grid-cols-2 xl:grid-cols-3 ${isLoading ? 'opacity-90' : ''}`}>
+              <StatCard label='Completed Tasks' value={stats.completed} tone='text-green-300' />
+              <StatCard label='Pending Tasks' value={stats.pending} tone='text-yellow-300' />
+              <StatCard label='Minutes Spent' value={formatMinutes(stats.minutes)} tone='text-purple-300' />
+            </div>
           </div>
 
           <div className='theme-text-subtle mt-5 text-sm'>
-            Total tasks in {getPeriodLabel(selectedPeriod).toLowerCase()}: <span className='theme-text'>{stats.total}</span>
+            Total tasks in {getPeriodLabel(selectedPeriod).toLowerCase()}:{' '}
+            <span className='theme-text'>{stats.total}</span>
           </div>
         </section>
       </div>
