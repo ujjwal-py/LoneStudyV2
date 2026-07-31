@@ -1,11 +1,21 @@
-import React, { useState, useReducer } from 'react'
+import React, { useState, useReducer, useEffect } from 'react'
 import Api from '../../services/Api'
 import { useNavigate } from 'react-router-dom'
-import { useUser } from '../../utils/UserContext'
+import { userAtom } from '../store/atoms/atoms'
+import { useRecoilState, useSetRecoilState } from 'recoil'
 
 function AuthForm({ mode = 'signIn' }) {
+  const [userRecoil,setUserRecoil] = useRecoilState(userAtom);
   const navigate = useNavigate()
-  const { refreshUser } = useUser()
+
+  useEffect(() => {
+    const checkUser = async() => {
+      if (userRecoil) {
+        navigate('/profile')
+      }
+    }
+  },[])
+
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -59,7 +69,6 @@ function AuthForm({ mode = 'signIn' }) {
   const [state, dispatch] = useReducer(reducer, initialState);
   
 
-
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({
@@ -80,7 +89,7 @@ function AuthForm({ mode = 'signIn' }) {
           email: formData.email,
           password: formData.password
         })
-        await refreshUser()
+        // await refreshUser()
         dispatch({
           type: "SUCCESS",
           payload: res.data
@@ -107,7 +116,7 @@ function AuthForm({ mode = 'signIn' }) {
           email: formData.email,
           password: formData.password
         })
-        await refreshUser()
+        // await refreshUser()
 
         dispatch({type: "SUCCESS", payload: res.data})
         setFormData({
@@ -129,6 +138,10 @@ function AuthForm({ mode = 'signIn' }) {
         payload: err.response?.data?.message || "Something went wrong"
       });
       console.log(err.response?.data?.message || "something went wrong");
+    }
+    finally {
+      const response = await Api.get('/auth/me');
+      setUserRecoil(response.data);
     }
   }
 

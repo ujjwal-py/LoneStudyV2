@@ -2,26 +2,12 @@ import React from 'react'
 import { Link } from 'react-router-dom'
 import Api from '../../services/Api'
 import { useTheme } from '../../utils/Context'
-import { useUser } from '../../utils/UserContext'
+
 
 function Navbar({ onClearFocusTask }) {
   const { theme, toggleTheme } = useTheme()
-  const { clearUser } = useUser()
 
-  const handleLogout = async () => {
-    try {
-      await Api.post('/auth/logout')
-      clearUser()
-      onClearFocusTask?.()
-      window.location.href = '/auth'
-    } catch (err) {
-      console.log('Logout error:', err)
-      clearUser()
-      onClearFocusTask?.()
-      window.location.href = '/auth'
-    }
-  }
-
+  
 
   return (
     <nav className='shrink-0 p-4'>

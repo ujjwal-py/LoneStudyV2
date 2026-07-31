@@ -1,14 +1,18 @@
 import React, { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import Api from '../../services/Api'
-import { useUser } from '../../utils/UserContext'
+import { userAtom } from '../store/atoms/atoms'
+import { useRecoilValue, useSetRecoilState } from 'recoil'
+
 import useFetch from '../hooks/useFetch'
+
 
 const PERIODS = [
   { value: 'day', label: 'Today' },
   { value: 'week', label: 'This Week' },
   { value: 'month', label: 'This Month' },
 ]
+
 
 const formatMinutes = (mins) => {
   const totalMinutes = Number(mins) || 0
@@ -33,18 +37,9 @@ function StatCard({ label, value, tone }) {
 
 function Profile() {
   const navigate = useNavigate()
-  const { user, authChecked } = useUser()
   const [selectedPeriod, setSelectedPeriod] = useState('day')
-
-  useEffect(() => {
-    if (!authChecked) return
-
-    if (!user) {
-      window.alert('You need to login to use this feature')
-      navigate('/auth', { replace: true })
-    }
-  }, [authChecked, navigate, user])
-
+  const setUserRecoil = useSetRecoilState(userAtom);
+  const user = useRecoilValue(userAtom)
 
   const {
     data: taskRes,
@@ -72,16 +67,11 @@ function Profile() {
 
 
   const handleLogout = async () => {
-    try {
+  
       await Api.post('/auth/logout')
-      window.location.href = '/auth' // not using useUser
-    } catch (err) {
-      console.log('Logout error:', err)
-      window.location.href = '/auth'
-    }
+      setUserRecoil(null);
+
   }
-
-
 
   return (
     <main className='theme-text flex-1 px-4 py-6 sm:px-6 sm:py-8'>

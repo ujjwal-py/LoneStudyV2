@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react'
 import Api from '../../services/Api'
 import ErrorHandler from '../../utils/ErrorHandler'
 import { useNavigate } from 'react-router-dom'
-import { useUser } from '../../utils/UserContext'
 import useFetch from '../hooks/useFetch'
 
 
@@ -131,22 +130,10 @@ function NewTask({fetchData}) {
 
 function Todo({ focusTask, setFocusTask }) {
   const navigate = useNavigate()
-  const {user, authChecked } = useUser()
   const [refresh, setRefresh] = useState(false)
   const {data, error, loading, fetchData} = useFetch('/task/tasks?status=pending');
   console.log("data fetched");
 
-
-  useEffect(() => {
-    if (!authChecked) return
-
-    if (!user) {
-      window.alert("You need to login to use this feature")
-      navigate('/auth', { replace: true })
-      return
-    }
-
-  }, [authChecked, navigate, user])
 
 
   const handleCompleteTask = async(taskId) => {

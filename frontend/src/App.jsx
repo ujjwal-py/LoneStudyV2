@@ -3,6 +3,8 @@ import { useState } from 'react'
 import React from 'react'
 import Navbar from './assets/components/Navbar'
 import { useTheme } from './utils/Context'
+import AuthInitilizer from './assets/components/AuthInitilizer'
+import ProtectedRoute from './assets/components/ProtectedRoute'
 import bg1 from './assets/images/bg_1.png'
 import bg2 from './assets/images/bg_2.png'
 import bg3 from './assets/images/bg_3.jpg'
@@ -69,12 +71,16 @@ function App() {
         <Navbar onClearFocusTask={handleClearFocusTask} />
         <div className='relative flex flex-1 w-full overflow-x-hidden'>
           <div className='flex-1 flex flex-col w-full'>
+            <AuthInitilizer/>
             <Routes>
               <Route path='/' element={<Hero/>} />
-              <Route path='/focus' element={<Focus focusTask={focusTask} setFocusTask={setFocusTask} />} />
-              <Route path='/todo' element={<Todo focusTask={focusTask} setFocusTask={setFocusTask} />} />
               <Route path='/auth' element={<Sign />} />
-              <Route path='/profile' element={<Profile />} />
+              <Route path='/focus' element={<Focus focusTask={focusTask} setFocusTask={setFocusTask} />} />
+              <Route element={<ProtectedRoute/>}>
+                <Route path='/todo' element={<Todo focusTask={focusTask} setFocusTask={setFocusTask} />} />
+                <Route path='/profile' element={<Profile />} />
+              </Route>
+
               <Route
                 path='/settings'
                 element={

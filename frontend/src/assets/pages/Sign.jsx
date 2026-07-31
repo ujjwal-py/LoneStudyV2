@@ -1,20 +1,14 @@
 import React, { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import AuthForm from '../components/AuthForm'
-import { useUser } from '../../utils/UserContext'
+import { useSetRecoilState} from 'recoil'
+import { userAtom } from '../store/atoms/atoms'
+
 
 function Sign() {
+  const setUserRecoil = useSetRecoilState(userAtom);
   const [mode, setMode] = useState('signIn')
   const navigate = useNavigate()
-  const { user, authChecked } = useUser()
-
-  useEffect(() => {
-    if (!authChecked) return
-
-    if (user) {
-      navigate('/profile', { replace: true })
-    }
-  }, [authChecked, navigate, user])
 
   return (
     <main className='theme-text flex flex-1 flex-col items-center justify-center gap-5 px-4 py-8 sm:px-6'>
