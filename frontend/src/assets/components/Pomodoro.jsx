@@ -72,8 +72,6 @@ function Pomodoro({ focusTask, setFocusTask }) {
     if (intervalRef.current) {
       clearInterval(intervalRef.current)
     }
-
-    intervalRef.current = setInterval(tick, 1000)
   }
 
   const pauseTimer = () => {
@@ -120,23 +118,7 @@ function Pomodoro({ focusTask, setFocusTask }) {
     setTimer(formatTime(WORK_TIME))
   }
 
-  useEffect(() => {
-    const handleVisibility = () => {
-      if (document.visibilityState === 'visible' && intervalRef.current !== null) {
-        tick()
-      }
-    }
 
-    document.addEventListener('visibilitychange', handleVisibility)
-
-    return () => {
-      document.removeEventListener('visibilitychange', handleVisibility)
-
-      if (intervalRef.current) {
-        clearInterval(intervalRef.current)
-      }
-    }
-  }, [session])
 
   return (
     <div className='flex flex-1 flex-col items-center gap-8 px-4 py-6 pb-28 sm:px-6 sm:pb-32'>
