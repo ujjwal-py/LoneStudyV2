@@ -84,10 +84,12 @@ function AuthForm({ mode = 'signIn' }) {
     })
 
     try {
+      const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
       if (mode === 'signIn') {
         const res = await Api.post('/auth/signin', {
           email: formData.email,
-          password: formData.password
+          password: formData.password,
+          timezone,
         })
         // await refreshUser()
         dispatch({
@@ -114,7 +116,8 @@ function AuthForm({ mode = 'signIn' }) {
         const res = await Api.post('/auth/signup', {
           name: formData.name,
           email: formData.email,
-          password: formData.password
+          password: formData.password,
+          timezone,
         })
         // await refreshUser()
 

@@ -4,6 +4,15 @@ import jwt from 'jsonwebtoken'
 import bcrypt from 'bcrypt'
 import { createToken } from "../../utils/token.js";
 
+const normalizeTimezone = (timezone) => {
+    try {
+        new Intl.DateTimeFormat('en-US', { timeZone: timezone }).format();
+        return timezone;
+    } catch {
+        return 'UTC';
+    }
+};
+
 const cookieOptions = {
     httpOnly: true,
     sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
@@ -13,15 +22,18 @@ const cookieOptions = {
 };
 
 export const signup = async(req, res) => {
-   const {email} = req.body;
+   const {email, timezone} = req.body;
    const user = await UserModel.findOne({email:email});
    if (user) {
        return res.status(409).json({message:"Email Already in Use"})
    }
 
     const hashedPass = await bcrypt.hash(req.body.password, 10);
-    req.body.password = hashedPass;
-    const newUser = new UserModel(req.body);
+    const newUser = new UserModel({
+        ...req.body,
+        password: hashedPass,
+        timezone: normalizeTimezone(timezone),
+    });
     await newUser.save();
 
     const token = createToken(newUser._id);
@@ -32,7 +44,7 @@ export const signup = async(req, res) => {
 }
 
 export const signin = async(req, res) => {
-    const {email, password} = req.body;
+    const {email, password, timezone} = req.body;
     const user = await UserModel.findOne({email:email}).select("+password");
     if (!user) {
         return res.status(404).json({message: "Email not found"});
@@ -41,6 +53,8 @@ export const signin = async(req, res) => {
     if (!checkPass) {
         return res.status(400).json({message: "Wrong password"})
     }
+    user.timezone = normalizeTimezone(timezone);
+    await user.save();
     const token = createToken(user._id);
     res.cookie("token", token, cookieOptions);
     return res.status(201).json({message: "Successfully signed in", user: user._id})

@@ -6,7 +6,11 @@ const UserSchema = mongoose.Schema({
     password: {
         type: String, 
         select: false,
-    }
+    },
+    timezone: {
+        type: String,
+        default: 'UTC',
+    },
 }, {timestamps: true})
 
 
