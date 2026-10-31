@@ -1,9 +1,9 @@
 import Youtube from 'react-youtube'
 import { useState, useRef } from 'react'
-import playSvg from '../images/play-svgrepo-com (1).svg'
-import pauseSvg from '../images/pause-svgrepo-com.svg'
-import nextSvg from '../images/next-svgrepo-com.svg'
-import prevSvg from '../images/previous-svgrepo-com.svg'
+import playSvg from '../assets/images/play-svgrepo-com (1).svg'
+import pauseSvg from '../assets/images/pause-svgrepo-com.svg'
+import nextSvg from '../assets/images/next-svgrepo-com.svg'
+import prevSvg from '../assets/images/previous-svgrepo-com.svg'
 
 function Music() {
   const [isOpen, setIsOpen] = useState(false)

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react'
-import Api from '../../services/Api'
-import ErrorHandler from '../../utils/ErrorHandler'
+import Api from '../services/Api'
+import ErrorHandler from '../utils/ErrorHandler'
 import { useNavigate } from 'react-router-dom'
 import useFetch from '../hooks/useFetch'
 
@@ -34,7 +34,7 @@ function NewTask({fetchData}) {
     setSuccess("")
     
     try {
-      const res = await Api.post('/task/newtask', {
+      const res = await Api.post('/task', {
         title: taskData.title,
         cycles: taskData.cycles,
         cycles_done: 0,
@@ -131,14 +131,14 @@ function NewTask({fetchData}) {
 function Todo({ focusTask, setFocusTask }) {
   const navigate = useNavigate()
   const [refresh, setRefresh] = useState(false)
-  const {data, error, loading, fetchData} = useFetch('/task/tasks?status=pending');
+  const {data, error, loading, fetchData} = useFetch('/task?status=pending');
   console.log("data fetched");
 
 
 
   const handleCompleteTask = async(taskId) => {
     try {
-      await Api.put(`/task/update/${taskId}`, {
+      await Api.put(`/task/${taskId}`, {
         completed: true
       })
       if (focusTask?._id === taskId) {

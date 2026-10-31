@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react'
-import Api from '../../services/Api';
+import Api from '../services/Api';
 
 function useFetch(url) {
   const [data, setData] = useState(null);

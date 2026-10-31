@@ -1,8 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react'
-import play from '../images/play-svgrepo-com.svg'
-import pause from '../images/pause-svgrepo-com-blue.svg'
-import restart from '../images/restart-circle-svgrepo-com.svg'
-import Api from '../../services/Api'
+import play from '../assets/images/play-svgrepo-com.svg'
+import pause from '../assets/images/pause-svgrepo-com-blue.svg'
+import restart from '../assets/images/restart-circle-svgrepo-com.svg'
+import Api from '../services/Api'
 import { timerAtom } from '../store/atoms/atoms'
 import { useRecoilValue, useSetRecoilState } from 'recoil'
 

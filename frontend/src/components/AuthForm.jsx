@@ -1,5 +1,5 @@
 import React, { useState, useReducer, useEffect } from 'react'
-import Api from '../../services/Api'
+import Api from '../services/Api'
 import { useNavigate } from 'react-router-dom'
 import { userAtom } from '../store/atoms/atoms'
 import { useRecoilState, useSetRecoilState } from 'recoil'

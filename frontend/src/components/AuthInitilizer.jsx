@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react'
 import {  useSetRecoilState } from 'recoil';
 import { authLoadingAtom, userAtom } from '../store/atoms/atoms';
-import Api from '../../services/Api';
+import Api from '../services/Api';
 
 function AuthInitilizer() {
     const setUser = useSetRecoilState(userAtom);

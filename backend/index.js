@@ -24,7 +24,7 @@ app.use(cors({
 
 
 app.use('/api/auth', router);
-app.use('/api/task', taskRouter);
+app.use('/api', taskRouter);
 app.use('/api/stats', statsRouter);
 
 connection();

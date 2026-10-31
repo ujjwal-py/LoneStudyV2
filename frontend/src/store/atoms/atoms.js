@@ -1,5 +1,5 @@
 import {atom} from 'recoil'
-import Api from '../../../services/Api'
+import Api from '../../services/Api'
 
 
 
@@ -18,4 +18,3 @@ export const timerAtom = atom({
     key: "timer",
     default: "25:00"
 })
-

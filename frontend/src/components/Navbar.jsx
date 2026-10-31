@@ -1,7 +1,7 @@
 import React from 'react'
 import { Link } from 'react-router-dom'
-import Api from '../../services/Api'
-import { useTheme } from '../../utils/Context'
+import Api from '../services/Api'
+import { useTheme } from '../utils/Context'
 
 
 function Navbar({ onClearFocusTask }) {
