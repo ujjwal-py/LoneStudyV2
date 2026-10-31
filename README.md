@@ -58,6 +58,56 @@ npm run dev
 
 ---
 
+## Testing
+
+The project uses Playwright for both frontend browser tests and backend API tests.
+
+### Frontend end-to-end tests
+
+```bash
+cd frontend
+npm install
+npx playwright install chromium
+npm run test:e2e
+```
+
+The frontend suite starts Vite automatically and uses `VITE_BASE_URL` for the
+backend API. Set it when testing against a deployed backend:
+
+```bash
+VITE_BASE_URL=https://your-backend-api.example.com/api npm run test:e2e
+```
+
+Run a specific file, use a visible browser, or open the HTML report:
+
+```bash
+npx playwright test tests/auth.spec.js
+npx playwright test --headed
+npx playwright show-report
+```
+
+### Backend API tests
+
+```bash
+cd backend
+npm install
+npx playwright install chromium
+npm run test:e2e
+```
+
+Backend tests start the API automatically using the local `.env` configuration.
+To test an already-running or deployed API, set `BACKEND_BASE_URL` to the API
+base URL:
+
+```bash
+BACKEND_BASE_URL=https://your-backend-api.example.com/api npm run test:e2e
+```
+
+The backend tests cover the health endpoint, authentication guards, protected
+task and stats routes, and request validation.
+
+---
+
 ## Deployment Guide
 
 ### Backend (e.g. Render, Heroku, Railway)

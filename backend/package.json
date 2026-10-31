@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "nodemon index.js",
     "start": "node index.js",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "playwright test",
+    "test:e2e": "playwright test"
   },
   "type": "module",
   "repository": {
@@ -34,5 +35,8 @@
     "mongoose": "^9.7.3",
     "nodemon": "^3.1.14",
     "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.64.1"
   }
 }
