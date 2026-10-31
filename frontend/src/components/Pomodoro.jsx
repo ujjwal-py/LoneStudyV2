@@ -1,13 +1,23 @@
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useEffect } from 'react'
 import play from '../assets/images/play-svgrepo-com.svg'
 import pause from '../assets/images/pause-svgrepo-com-blue.svg'
 import restart from '../assets/images/restart-circle-svgrepo-com.svg'
 import Api from '../services/Api'
-import { timerAtom } from '../store/atoms/atoms'
-import { useRecoilValue, useSetRecoilState } from 'recoil'
+import { timerAtom, timerSessionAtom } from '../store/atoms/atoms'
+import { useRecoilState } from 'recoil'
 
 const WORK_TIME = 25 * 60;
 const BREAK_TIME = 5 * 60;
+
+const timerRuntime = {
+  intervalId: null,
+  endTime: null,
+  remainingSeconds: WORK_TIME,
+  session: 'WORK',
+  setTimer: null,
+  setSession: null,
+  onWorkComplete: null,
+}
 
 function formatTime(totalSeconds) {
   const minutes = Math.floor(totalSeconds / 60)
@@ -16,21 +26,17 @@ function formatTime(totalSeconds) {
 }
 
 function Pomodoro({ focusTask, setFocusTask }) {
-  const [session, setSession] = useState('WORK')
-  // const [timer, setTimer] = useState(formatTime(WORK_TIME))
-  const setTimer = useSetRecoilState(timerAtom);
-  const timer = useRecoilValue(timerAtom);
+  const [timer, setTimer] = useRecoilState(timerAtom)
+  const [session, setSession] = useRecoilState(timerSessionAtom)
 
-  const intervalRef = useRef(null)
-  const endTimeRef = useRef(Date.now() + WORK_TIME * 1000)
-  const remainingSecondsRef = useRef(WORK_TIME)
-  const sessionRef = useRef('WORK')
-
-  const syncRemainingTime = () => {
-    const remainingMs = endTimeRef.current - Date.now()
+  const publishTimer = () => {
+    const remainingMs = timerRuntime.endTime
+      ? timerRuntime.endTime - Date.now()
+      : timerRuntime.remainingSeconds * 1000
     const remainingSeconds = Math.max(0, Math.round(remainingMs / 1000))
-    remainingSecondsRef.current = remainingSeconds
-    setTimer(formatTime(remainingSeconds))
+    timerRuntime.remainingSeconds = remainingSeconds
+    timerRuntime.setTimer?.(formatTime(remainingSeconds))
+    timerRuntime.setSession?.(timerRuntime.session)
     return remainingSeconds
   }
 
@@ -59,31 +65,42 @@ function Pomodoro({ focusTask, setFocusTask }) {
     }
   }
 
-  const changeSession = (nextSession) => {
-    sessionRef.current = nextSession
-    setSession(nextSession)
-  }
+  useEffect(() => {
+    timerRuntime.setTimer = setTimer
+    timerRuntime.setSession = setSession
+    publishTimer()
+
+    return () => {
+      timerRuntime.setTimer = null
+      timerRuntime.setSession = null
+    }
+  }, [setTimer, setSession])
+
+  useEffect(() => {
+    timerRuntime.onWorkComplete = updateTaskMinutes
+
+    return () => {
+      timerRuntime.onWorkComplete = null
+    }
+  }, [focusTask, setFocusTask])
 
   const beginSession = (durationSeconds) => {
-    remainingSecondsRef.current = durationSeconds
-    endTimeRef.current = Date.now() + durationSeconds * 1000
-    setTimer(formatTime(durationSeconds))
-
-    if (intervalRef.current) {
-      clearInterval(intervalRef.current)
-    }
+    timerRuntime.remainingSeconds = durationSeconds
+    timerRuntime.endTime = Date.now() + durationSeconds * 1000
+    publishTimer()
   }
 
   const pauseTimer = () => {
-    if (intervalRef.current === null) return
+    if (timerRuntime.intervalId === null) return
 
-    syncRemainingTime()
-    clearInterval(intervalRef.current)
-    intervalRef.current = null
+    publishTimer()
+    clearInterval(timerRuntime.intervalId)
+    timerRuntime.intervalId = null
+    timerRuntime.endTime = null
   }
 
   const tick = () => {
-    const remainingSeconds = syncRemainingTime()
+    const remainingSeconds = publishTimer()
 
     if (remainingSeconds > 0) {
       return
@@ -91,31 +108,31 @@ function Pomodoro({ focusTask, setFocusTask }) {
 
     pauseTimer()
 
-    if (sessionRef.current === 'WORK') {
+    if (timerRuntime.session === 'WORK') {
       window.alert('Work session completed!')
-      updateTaskMinutes()
-      changeSession('BREAK')
+      timerRuntime.onWorkComplete?.()
+      timerRuntime.session = 'BREAK'
       beginSession(BREAK_TIME)
+      startTimer()
     } else {
       window.alert('Break session completed!')
-      changeSession('WORK')
+      timerRuntime.session = 'WORK'
       beginSession(WORK_TIME)
+      startTimer()
     }
   }
 
   const startTimer = () => {
-    if (intervalRef.current !== null) return
+    if (timerRuntime.intervalId !== null) return
 
-    endTimeRef.current = Date.now() + remainingSecondsRef.current * 1000
-    intervalRef.current = setInterval(tick, 1000)
+    timerRuntime.endTime = Date.now() + timerRuntime.remainingSeconds * 1000
+    timerRuntime.intervalId = setInterval(tick, 1000)
   }
 
   const restartTimer = () => {
     pauseTimer()
-    changeSession('WORK')
-    remainingSecondsRef.current = WORK_TIME
-    endTimeRef.current = Date.now() + WORK_TIME * 1000
-    setTimer(formatTime(WORK_TIME))
+    timerRuntime.session = 'WORK'
+    beginSession(WORK_TIME)
   }
 
 

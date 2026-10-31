@@ -18,3 +18,8 @@ export const timerAtom = atom({
     key: "timer",
     default: "25:00"
 })
+
+export const timerSessionAtom = atom({
+    key: "timerSession",
+    default: "WORK"
+})
