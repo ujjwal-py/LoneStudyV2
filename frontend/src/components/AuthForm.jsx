@@ -14,6 +14,7 @@ function AuthForm({ mode = 'signIn' }) {
         navigate('/profile')
       }
     }
+    checkUser()
   },[])
 
   const [formData, setFormData] = useState({
@@ -52,7 +53,7 @@ function AuthForm({ mode = 'signIn' }) {
           loading: false,
           error: true,
           success: false,
-          message: action.payload.message
+          message: action.payload.message || action.payload
         };
       case "PASSWORD" : 
         return {
@@ -143,8 +144,12 @@ function AuthForm({ mode = 'signIn' }) {
       console.log(err.response?.data?.message || "something went wrong");
     }
     finally {
-      const response = await Api.get('/auth/me');
-      setUserRecoil(response.data);
+      try {
+        const response = await Api.get('/auth/me');
+        setUserRecoil(response.data);
+      } catch {
+        setUserRecoil(null);
+      }
     }
   }
 
