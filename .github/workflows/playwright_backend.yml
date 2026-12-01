@@ -1,4 +1,4 @@
-name: Playwright backend e2e tests
+name: backend_tests
 
 on:
   push:

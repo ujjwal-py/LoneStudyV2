@@ -1,4 +1,4 @@
-name: frontend tests
+name: frontend_tests
 
 on: 
   push:
