@@ -9,7 +9,7 @@ function NotFound() {
       <div className='text-center'>
         <h1 className='text-9xl font-bold text-red-500 mb-4'>404</h1>
         <h2 className='text-5xl font-bold mb-2'>Page Not Found</h2>
-        <p className='theme-text-muted text-2xl mb-8'>Sorry, the page you're looking for doesn't exist on the web.</p>
+        <p className='theme-text-muted text-2xl mb-8'>Sorry, the page you're looking for doesn't exist.</p>
       </div>
 
       <div className='flex gap-6'>
