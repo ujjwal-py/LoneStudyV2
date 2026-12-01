@@ -1,12 +1,18 @@
-name: CI pipeline
+name: frontend tests
 
 on: 
   push:
     branches: [main]
+    paths:
+      - "frontend/**"
+      - ".github/workflows/playwright_frontend.yml"
 
 jobs:
-  build:
+  testing:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
 
     steps:
       - name: checkout code
@@ -18,7 +24,7 @@ jobs:
           node-version: 22
 
       - name: Install dependencies 
-        run: cd frontend && npm install && npx playwright install chromium
+        run: npm install && npx playwright install chromium
 
       - name: Run frontend tests
         working-directory: frontend
