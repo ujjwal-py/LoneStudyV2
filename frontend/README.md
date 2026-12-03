@@ -18,3 +18,5 @@ If you are developing a production application, we recommend using TypeScript wi
 
 ## Deployment
 - This repo is setup for containerised deployment for the react build  
+
+Testing all pipelines!
